@@ -5,6 +5,8 @@ import { ThemeProvider } from "@/lib/theme/ThemeContext";
 import { AuthGuard } from "@/components/layout/AuthGuard";
 import { AppShell } from "@/components/layout/AppShell";
 import { LandingPage } from "@/app/LandingPage";
+import { PrivacyPage } from "@/app/PrivacyPage";
+import { TermsPage } from "@/app/TermsPage";
 import { DashboardPage } from "@/app/DashboardPage";
 import { DocumentsPage } from "@/app/DocumentsPage";
 import { ChatPage } from "@/app/ChatPage";
@@ -21,6 +23,8 @@ export default function App(): React.ReactElement {
             {/* Public Routes - /auth redirects directly to dashboard while auth is disabled */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
 
             {/* Protected Logged-in App Shell */}
             <Route element={<AuthGuard />}>

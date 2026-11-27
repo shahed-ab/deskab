@@ -25,3 +25,11 @@ Next: Phase 7 - Dashboard & Metrics (summary stats cards with trends, 7-day/30-d
 Built: Phase 7 & Dark Mode / Mobile Responsiveness (Full Dashboard metrics API and interactive chart, ThemeContext with light/dark/system modes, Sun/Moon toggles, responsive mobile drawers for AppShell and Chat, and dark theme styling across all pages).
 Files touched: server/src/controllers/dashboard.controller.ts, server/src/routes/dashboard.route.ts, server/src/tests/dashboard.test.ts, client/src/lib/theme/ThemeContext.tsx, client/src/components/layout/AppShell.tsx, client/src/features/chat/*, client/src/app/*, PROGRESS.md.
 Next: Phase 8 - Settings (profile fields, avatar upload, password change, answer length & citation preferences, and danger zone account deletion).
+
+Built: Phase 8 - Settings (Profile management with avatar upload up to 1MB, name, title, department, timezone, read-only email, and unsaved changes state; Security tab with password change and security health checklist; Preferences tab with theme toggle, citation visibility, answer length options, and history toggle; Danger zone with all-documents deletion modal and email-confirmed account deletion modal).
+Files touched: server/src/controllers/user.controller.ts, server/src/routes/user.route.ts, server/src/tests/settings.test.ts, server/src/app.ts, server/package.json, client/src/lib/api/settings.ts, client/src/lib/auth/AuthContext.tsx, client/src/app/SettingsPage.tsx, PROGRESS.md.
+Next: Phase 9 - Landing page polish, evaluation set verification, and production readiness.
+
+Built: Phase 9 - Landing Page (Pixel-matched Landing page adhering to DeskAB - Landing Page.png, sticky navbar with dark mode toggle, hero with honest copy & beta badges, interactive product mockup with live citation preview, 3-step 'How it works' workflow, 6-card enterprise capability grid, final CTA banner, and static Privacy and Terms pages with router integration).
+Files touched: client/src/app/LandingPage.tsx, client/src/app/PrivacyPage.tsx, client/src/app/TermsPage.tsx, client/src/App.tsx, PROGRESS.md.
+Next: Phase 10 - Hardening, evaluation (25-question evaluation set & script, MIN_SCORE tuning), Playwright smoke tests, and production deployment readiness.

@@ -1,0 +1,8 @@
+- Follow PRD.md, but read ONLY the sections named in my prompt. Do not re-read the whole file.
+- Read PROGRESS.md first instead of exploring the codebase.
+- Do not add features outside the PRD. Match the named screenshot only.
+- Scope every DB query by userId. No hardcoded secrets; update .env.example.
+- Give a 5-line plan, then implement. Do not rewrite files that don't need changes.
+- Run lint/tests once at the end. Finish with a summary of 5 lines or fewer.
+- Append 3 lines to PROGRESS.md when done: what was built, files touched, what's next.
+- Always give me git commits after finishing the steps. i will commit it by myself.

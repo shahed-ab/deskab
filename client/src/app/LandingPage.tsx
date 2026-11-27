@@ -14,11 +14,11 @@ export const LandingPage: React.FC = () => {
           <span className="text-xl font-bold tracking-tight text-slate-900">DeskAB</span>
         </div>
         <div className="flex items-center gap-4">
-          <Link to="/auth" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+          <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-slate-900">
             Log in
           </Link>
           <Link
-            to="/auth"
+            to="/dashboard"
             className="text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors"
           >
             Get started
@@ -47,10 +47,10 @@ export const LandingPage: React.FC = () => {
             Open Dashboard <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            to="/auth"
+            to="/dashboard"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-medium text-base border border-slate-200 transition-colors"
           >
-            Sign in
+            Go to App
           </Link>
         </div>
 

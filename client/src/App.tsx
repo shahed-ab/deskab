@@ -4,7 +4,6 @@ import { AuthProvider } from "@/lib/auth/AuthContext";
 import { AuthGuard } from "@/components/layout/AuthGuard";
 import { AppShell } from "@/components/layout/AppShell";
 import { LandingPage } from "@/app/LandingPage";
-import { AuthPage } from "@/app/AuthPage";
 import { DashboardPage } from "@/app/DashboardPage";
 import { DocumentsPage } from "@/app/DocumentsPage";
 import { ChatPage } from "@/app/ChatPage";
@@ -17,9 +16,9 @@ export default function App(): React.ReactElement {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Public Routes */}
+          {/* Public Routes - /auth redirects directly to dashboard while auth is disabled */}
           <Route path="/" element={<LandingPage />} />
-          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
 
           {/* Protected Logged-in App Shell */}
           <Route element={<AuthGuard />}>

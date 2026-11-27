@@ -12,27 +12,42 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+export const DEFAULT_DEV_USER: UserProfile = {
+  id: "6747209e9f8a3d1234567890",
+  name: "Alex Morgan",
+  email: "alex.morgan@deskab.com",
+  jobTitle: "CX Lead / Admin",
+  department: "Support Operations",
+  timezone: "America/Los_Angeles",
+  preferences: {
+    showCitations: true,
+    answerLength: "balanced",
+    saveHistory: true,
+  },
+};
 
-  // Silent token refresh on initial app load
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Signin/Signup disabled: initialize with default dev user
+  const [user, setUser] = useState<UserProfile | null>(DEFAULT_DEV_USER);
+  const [accessToken, setAccessToken] = useState<string | null>("dev-mock-access-token");
+  const [loading, setLoading] = useState(false);
+
+  // Optional silent check, but keep dev user if unauthenticated
   useEffect(() => {
     let isMounted = true;
 
     const initAuth = async () => {
       try {
         const data = await refreshApi();
-        if (isMounted) {
+        if (isMounted && data?.user) {
           setUser(data.user);
           setAccessToken(data.accessToken);
         }
       } catch {
-        // User not logged in or cookie expired
+        // Fall back to default dev user
         if (isMounted) {
-          setUser(null);
-          setAccessToken(null);
+          setUser(DEFAULT_DEV_USER);
+          setAccessToken("dev-mock-access-token");
         }
       } finally {
         if (isMounted) {

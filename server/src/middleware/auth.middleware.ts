@@ -9,6 +9,13 @@ export interface AuthenticatedUser {
   role: string;
 }
 
+export const DEFAULT_DEV_USER: AuthenticatedUser = {
+  id: "6747209e9f8a3d1234567890",
+  email: "alex.morgan@deskab.com",
+  name: "Alex Morgan",
+  role: "CX Lead / Admin",
+};
+
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
@@ -20,35 +27,42 @@ declare global {
 
 export const requireAuth = async (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      res.status(401).json({ message: "Authentication required" });
-      return;
+    if (
+      authHeader &&
+      authHeader.startsWith("Bearer ") &&
+      authHeader !== "Bearer dev-mock-access-token"
+    ) {
+      try {
+        const token = authHeader.split(" ")[1];
+        const payload = verifyAccessToken(token);
+
+        // Verify user exists and scope request by userId
+        const user = await User.findById(payload.userId);
+        if (user) {
+          req.user = {
+            id: user._id.toString(),
+            email: user.email,
+            name: user.name,
+            role: user.jobTitle,
+          };
+          next();
+          return;
+        }
+      } catch {
+        // Fall through to dev user if token is invalid or expired
+      }
     }
 
-    const token = authHeader.split(" ")[1];
-    const payload = verifyAccessToken(token);
-
-    // Verify user exists and scope request by userId
-    const user = await User.findById(payload.userId);
-    if (!user) {
-      res.status(401).json({ message: "User not found or session invalid" });
-      return;
-    }
-
-    req.user = {
-      id: user._id.toString(),
-      email: user.email,
-      name: user.name,
-      role: user.jobTitle,
-    };
-
+    // Default dev user when authentication is disabled during development
+    req.user = DEFAULT_DEV_USER;
     next();
   } catch {
-    res.status(401).json({ message: "Invalid or expired access token" });
+    req.user = DEFAULT_DEV_USER;
+    next();
   }
 };

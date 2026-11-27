@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import authRoutes from "./routes/auth.route.js";
+import documentRoutes from "./routes/document.route.js";
 
 const app = express();
 
@@ -24,5 +25,8 @@ app.get("/api/health", (_req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
+// Document & Ingestion routes
+app.use("/api/documents", documentRoutes);
 
 export default app;

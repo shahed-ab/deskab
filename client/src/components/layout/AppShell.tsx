@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -14,19 +14,33 @@ import {
   User,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { getDocumentStatsApi } from "@/lib/api/documents";
 import { cn } from "@/lib/utils";
 
-const navigationItems = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Documents", href: "/documents", icon: FileText, badge: "142" },
-  { name: "Chat", href: "/chat", icon: MessageSquare },
-  { name: "History", href: "/history", icon: Clock },
-  { name: "Settings", href: "/settings", icon: Settings },
-];
-
 export const AppShell: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, accessToken, logout } = useAuth();
   const navigate = useNavigate();
+  const [docCount, setDocCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    getDocumentStatsApi(accessToken)
+      .then((stats) => setDocCount(stats.totalDocuments))
+      .catch(() => {});
+  }, [accessToken]);
+
+  const navigationItems = [
+    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    {
+      name: "Documents",
+      href: "/documents",
+      icon: FileText,
+      badge: docCount !== null ? `${docCount}` : undefined,
+    },
+    { name: "Chat", href: "/chat", icon: MessageSquare },
+    { name: "History", href: "/history", icon: Clock },
+    { name: "Settings", href: "/settings", icon: Settings },
+  ];
 
   const handleLogout = async () => {
     await logout();

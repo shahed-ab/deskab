@@ -32,4 +32,8 @@ Next: Phase 9 - Landing page polish, evaluation set verification, and production
 
 Built: Phase 9 - Landing Page (Pixel-matched Landing page adhering to DeskAB - Landing Page.png, sticky navbar with dark mode toggle, hero with honest copy & beta badges, interactive product mockup with live citation preview, 3-step 'How it works' workflow, 6-card enterprise capability grid, final CTA banner, and static Privacy and Terms pages with router integration).
 Files touched: client/src/app/LandingPage.tsx, client/src/app/PrivacyPage.tsx, client/src/app/TermsPage.tsx, client/src/App.tsx, PROGRESS.md.
+Built: Top Bar Notifications & Help Popovers (Interactive notifications popover with unread pulsing badge, system & quota notices, mark all as read and clear actions; Help & Documentation popover with quick RAG guide, keyboard shortcuts, policy links, and copyable support email; click-outside and route change dismissal).
+Files touched: client/src/components/layout/AppShell.tsx, PROGRESS.md.
+Built: Sidebar Logo Navigation to Landing Page (Linked DeskAB sidebar brand logo and title to '/' with hover states and title affordance).
+Files touched: client/src/components/layout/AppShell.tsx, PROGRESS.md.
 Next: Phase 10 - Hardening, evaluation (25-question evaluation set & script, MIN_SCORE tuning), Playwright smoke tests, and production deployment readiness.

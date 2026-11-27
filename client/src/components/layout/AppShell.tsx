@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { NavLink, Outlet, useNavigate, useLocation, Link } from "react-router-dom";
 import {
   LayoutDashboard,
   FileText,
@@ -16,6 +16,15 @@ import {
   Moon,
   Menu,
   X,
+  CheckCircle2,
+  Database,
+  HardDrive,
+  Sparkles,
+  Keyboard,
+  BookOpen,
+  ExternalLink,
+  Copy,
+  Check,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useTheme } from "@/lib/theme/ThemeContext";
@@ -30,6 +39,88 @@ export const AppShell: React.FC = () => {
 
   const [docCount, setDocCount] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Notifications State & Dropdown
+  interface NotificationItem {
+    id: string;
+    title: string;
+    description: string;
+    time: string;
+    read: boolean;
+    type: "system" | "quota" | "welcome";
+  }
+
+  const [notifications, setNotifications] = useState<NotificationItem[]>([
+    {
+      id: "1",
+      title: "Knowledge Base Ready",
+      description: "Atlas Vector Search indexing pipeline is active and healthy.",
+      time: "5m ago",
+      read: false,
+      type: "system",
+    },
+    {
+      id: "2",
+      title: "Storage Allocation",
+      description: "500 MB per-user document quota is ready for uploads.",
+      time: "1h ago",
+      read: false,
+      type: "quota",
+    },
+    {
+      id: "3",
+      title: "Welcome to DeskAB",
+      description: "Upload your company documents to start asking grounded questions.",
+      time: "1d ago",
+      read: true,
+      type: "welcome",
+    },
+  ]);
+
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [supportCopied, setSupportCopied] = useState(false);
+
+  const notificationsRef = useRef<HTMLDivElement>(null);
+  const helpRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdowns on outside click or route change
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        notificationsRef.current &&
+        !notificationsRef.current.contains(event.target as Node)
+      ) {
+        setNotificationsOpen(false);
+      }
+      if (helpRef.current && !helpRef.current.contains(event.target as Node)) {
+        setHelpOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    setNotificationsOpen(false);
+    setHelpOpen(false);
+  }, [location.pathname]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const markAllAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  };
+
+  const clearNotifications = () => {
+    setNotifications([]);
+  };
+
+  const handleCopySupport = () => {
+    navigator.clipboard.writeText("support@deskab.ai");
+    setSupportCopied(true);
+    setTimeout(() => setSupportCopied(false), 2000);
+  };
 
   useEffect(() => {
     if (!accessToken) return;
@@ -66,12 +157,18 @@ export const AppShell: React.FC = () => {
       <div>
         {/* Logo & Product Badge */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 group hover:opacity-90 transition-opacity"
+            title="Go to Landing Page"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm group-hover:bg-indigo-700 transition-colors">
               <Bot className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">DeskAB</span>
-          </div>
+            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              DeskAB
+            </span>
+          </Link>
           <span className="rounded-md bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900">
             AI DOCOPS
           </span>
@@ -223,18 +320,241 @@ export const AppShell: React.FC = () => {
               )}
             </button>
 
-            <button
-              type="button"
-              className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            >
-              <Bell className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors hidden sm:inline-flex"
-            >
-              <HelpCircle className="h-5 w-5" />
-            </button>
+            {/* Notifications Popover */}
+            <div className="relative" ref={notificationsRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setNotificationsOpen((prev) => !prev);
+                  setHelpOpen(false);
+                }}
+                className={cn(
+                  "relative text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors",
+                  notificationsOpen && "bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400"
+                )}
+                title="Notifications"
+                aria-label="View notifications"
+              >
+                <Bell className="h-5 w-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
+                  </span>
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden animate-fadeIn">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-sm text-slate-900 dark:text-white">Notifications</span>
+                      {unreadCount > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
+                          {unreadCount} new
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={markAllAsRead}
+                          className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+                        >
+                          Mark all as read
+                        </button>
+                      )}
+                      {notifications.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={clearNotifications}
+                          className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="max-h-[320px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                    {notifications.length === 0 ? (
+                      <div className="py-8 px-4 text-center">
+                        <CheckCircle2 className="h-8 w-8 text-emerald-500 mx-auto mb-2 opacity-80" />
+                        <p className="text-sm font-medium text-slate-900 dark:text-white">All caught up!</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">No notifications at this time.</p>
+                      </div>
+                    ) : (
+                      notifications.map((item) => (
+                        <div
+                          key={item.id}
+                          className={cn(
+                            "p-3.5 flex items-start gap-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60",
+                            !item.read && "bg-indigo-50/30 dark:bg-indigo-950/20"
+                          )}
+                        >
+                          <div className="mt-0.5 shrink-0">
+                            {item.type === "system" && (
+                              <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                <Database className="h-4 w-4" />
+                              </div>
+                            )}
+                            {item.type === "quota" && (
+                              <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                                <HardDrive className="h-4 w-4" />
+                              </div>
+                            )}
+                            {item.type === "welcome" && (
+                              <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                                <Sparkles className="h-4 w-4" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2 mb-0.5">
+                              <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                                {item.title}
+                              </p>
+                              <span className="text-[10px] text-slate-400 shrink-0">{item.time}</span>
+                            </div>
+                            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                              {item.description}
+                            </p>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <div className="p-2.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-center">
+                    <Link
+                      to="/documents"
+                      onClick={() => setNotificationsOpen(false)}
+                      className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                    >
+                      Manage documents & storage →
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Help & Documentation Popover */}
+            <div className="relative" ref={helpRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setHelpOpen((prev) => !prev);
+                  setNotificationsOpen(false);
+                }}
+                className={cn(
+                  "relative text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors hidden sm:inline-flex",
+                  helpOpen && "bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400"
+                )}
+                title="Help & Resources"
+                aria-label="View help resources"
+              >
+                <HelpCircle className="h-5 w-5" />
+              </button>
+
+              {helpOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden animate-fadeIn">
+                  <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                      <span className="font-semibold text-sm text-slate-900 dark:text-white">Help & Resources</span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded-full">
+                      v2.0 Beta
+                    </span>
+                  </div>
+
+                  <div className="p-4 space-y-4 max-h-[360px] overflow-y-auto text-xs">
+                    {/* Quick Guide */}
+                    <div className="space-y-2">
+                      <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">
+                        Quick Guide
+                      </span>
+                      <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 space-y-1.5 border border-slate-200/60 dark:border-slate-700/60">
+                        <p className="font-medium text-slate-900 dark:text-white">
+                          1. Upload in Documents
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                          Drag & drop PDF, DOCX, TXT, or MD files up to 10 MB. Ingestion parses pages and generates embeddings automatically.
+                        </p>
+                      </div>
+                      <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 space-y-1.5 border border-slate-200/60 dark:border-slate-700/60">
+                        <p className="font-medium text-slate-900 dark:text-white">
+                          2. Grounded Answers with Citations
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                          Click any citation chip [1] in the chat to open the Source Inspector and inspect highlighted text passages.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Keyboard Shortcuts */}
+                    <div className="space-y-2">
+                      <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] flex items-center gap-1">
+                        <Keyboard className="h-3 w-3" /> Keyboard Shortcuts
+                      </span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                          <span className="text-slate-500">Send message</span>
+                          <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-slate-900 border rounded shadow-2xs">Enter</kbd>
+                        </div>
+                        <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                          <span className="text-slate-500">New line</span>
+                          <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-slate-900 border rounded shadow-2xs">Shift+↵</kbd>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Useful Links */}
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                      <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">
+                        Policies & Support
+                      </span>
+                      <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                        <Link
+                          to="/privacy"
+                          onClick={() => setHelpOpen(false)}
+                          className="hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1"
+                        >
+                          Privacy Policy <ExternalLink className="h-3 w-3" />
+                        </Link>
+                        <Link
+                          to="/terms"
+                          onClick={() => setHelpOpen(false)}
+                          className="hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1"
+                        >
+                          Terms of Service <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      </div>
+
+                      <div className="flex items-center justify-between p-2 rounded-lg bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800">
+                        <span>Need assistance?</span>
+                        <button
+                          type="button"
+                          onClick={handleCopySupport}
+                          className="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                          {supportCopied ? (
+                            <>
+                              <Check className="h-3 w-3 text-emerald-500" /> Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" /> support@deskab.ai
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="h-8 w-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-semibold shadow-xs">
               <span>{user?.name?.[0] || "A"}</span>
             </div>

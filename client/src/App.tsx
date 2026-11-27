@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider, AuthGuard } from "@/components/layout/AuthGuard";
+import { AuthProvider } from "@/lib/auth/AuthContext";
+import { AuthGuard } from "@/components/layout/AuthGuard";
 import { AppShell } from "@/components/layout/AppShell";
 import { LandingPage } from "@/app/LandingPage";
 import { AuthPage } from "@/app/AuthPage";
@@ -29,7 +30,6 @@ export default function App(): React.ReactElement {
               <Route path="/chat/:conversationId" element={<ChatPage />} />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/settings" element={<SettingsPage />} />
-              {/* Default redirect inside app */}
               <Route path="/app" element={<Navigate to="/dashboard" replace />} />
             </Route>
           </Route>

@@ -9,11 +9,11 @@ import {
   Search,
   Bell,
   HelpCircle,
-  MoreVertical,
+  LogOut,
   Bot,
   User,
 } from "lucide-react";
-import { useAuth } from "./AuthGuard";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { cn } from "@/lib/utils";
 
 const navigationItems = [
@@ -27,6 +27,11 @@ const navigationItems = [
 export const AppShell: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/auth");
+  };
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-900">
@@ -86,29 +91,26 @@ export const AppShell: React.FC = () => {
           </nav>
         </div>
 
-        {/* User Card */}
+        {/* User Card & Logout */}
         <div className="border-t border-slate-100 p-3">
           <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-white font-medium text-sm">
+            <div className="flex items-center gap-3 overflow-hidden">
+              <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white font-medium text-sm">
                 <User className="h-4 w-4" />
               </div>
               <div className="text-left overflow-hidden">
                 <p className="text-sm font-semibold text-slate-900 truncate">
-                  {user?.name || "User"}
+                  {user?.name || "Support Lead"}
                 </p>
-                <p className="text-xs text-slate-500 truncate">{user?.role || "Support Lead"}</p>
+                <p className="text-xs text-slate-500 truncate">{user?.jobTitle || user?.email}</p>
               </div>
             </div>
             <button
-              onClick={() => {
-                logout();
-                navigate("/auth");
-              }}
-              title="Logout"
-              className="text-slate-400 hover:text-slate-600 p-1"
+              onClick={handleLogout}
+              title="Log out"
+              className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors"
             >
-              <MoreVertical className="h-4 w-4" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -135,7 +137,7 @@ export const AppShell: React.FC = () => {
               <HelpCircle className="h-5 w-5" />
             </button>
             <div className="h-8 w-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-semibold">
-              <User className="h-4 w-4" />
+              <span>{user?.name?.[0] || "U"}</span>
             </div>
           </div>
         </header>

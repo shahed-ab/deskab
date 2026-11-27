@@ -1,5 +1,7 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
+import authRoutes from "./routes/auth.route.js";
 
 const app = express();
 
@@ -10,6 +12,7 @@ app.use(
   })
 );
 app.use(express.json());
+app.use(cookieParser());
 
 // Health check route
 app.get("/api/health", (_req, res) => {
@@ -18,5 +21,8 @@ app.get("/api/health", (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
 
 export default app;

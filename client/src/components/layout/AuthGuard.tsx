@@ -1,59 +1,23 @@
-import React, { createContext, useContext, useState } from "react";
+import React from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-
-interface AuthContextType {
-  isAuthenticated: boolean;
-  user: {
-    id: string;
-    name: string;
-    email: string;
-    role: string;
-  } | null;
-  login: () => void;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextType>({
-  isAuthenticated: true,
-  user: {
-    id: "user-1",
-    name: "Alex Morgan",
-    email: "alex.morgan@example.com",
-    role: "CX Lead / Admin",
-  },
-  login: () => {},
-  logout: () => {},
-});
-
-export const useAuth = () => useContext(AuthContext);
-
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Mock auth state for App Shell scaffolding (defaults to authenticated)
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
-  const user = isAuthenticated
-    ? {
-        id: "user-1",
-        name: "Alex Morgan",
-        email: "alex.morgan@example.com",
-        role: "CX Lead / Admin",
-      }
-    : null;
-
-  const login = () => setIsAuthenticated(true);
-  const logout = () => setIsAuthenticated(false);
-
-  return (
-    <AuthContext.Provider value={{ isAuthenticated, user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
+import { useAuth } from "@/lib/auth/AuthContext";
 
 export const AuthGuard: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (!isAuthenticated) {
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+          <p className="text-xs text-slate-500 font-medium">Checking session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 

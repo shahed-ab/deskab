@@ -39,8 +39,22 @@ export interface IConversation {
   lastMessageAt: string;
   scopeDocumentIds: string[];
   referencedDocumentIds: string[];
+  firstQuestion?: string;
+  citations?: { docName: string; page?: number; section?: string }[];
+  hasCitations?: boolean;
+  isResolved?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface IConversationStats {
+  totalConversations: number;
+  conversationsThisWeek: number;
+  starredCount: number;
+  uniqueSourcesReferenced: number;
+  totalDocs: number;
+  helpfulCount: number;
+  totalAssistantCount: number;
 }
 
 export interface IChunkPassage {
@@ -187,6 +201,9 @@ export async function getConversationsApi(
     q?: string;
     starred?: boolean;
     documentId?: string;
+    dateRange?: "all" | "today" | "7d" | "30d";
+    from?: string;
+    to?: string;
     sort?: "newest" | "oldest" | "most_messages";
     page?: number;
     limit?: number;
@@ -198,7 +215,10 @@ export async function getConversationsApi(
   const query = new URLSearchParams();
   if (params.q) query.set("q", params.q);
   if (params.starred !== undefined) query.set("starred", String(params.starred));
-  if (params.documentId) query.set("documentId", params.documentId);
+  if (params.documentId && params.documentId !== "all") query.set("documentId", params.documentId);
+  if (params.dateRange && params.dateRange !== "all") query.set("dateRange", params.dateRange);
+  if (params.from) query.set("from", params.from);
+  if (params.to) query.set("to", params.to);
   if (params.sort) query.set("sort", params.sort);
   if (params.page) query.set("page", String(params.page));
   if (params.limit) query.set("limit", String(params.limit));
@@ -211,6 +231,24 @@ export async function getConversationsApi(
   const json = await res.json();
   if (!res.ok) {
     throw new Error(json.error || "Failed to fetch conversations");
+  }
+  return json;
+}
+
+/**
+ * GET /api/conversations/stats
+ */
+export async function getConversationStatsApi(
+  token: string
+): Promise<IConversationStats> {
+  const res = await fetch("/api/conversations/stats", {
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: "include",
+  });
+
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.error || "Failed to fetch conversation stats");
   }
   return json;
 }

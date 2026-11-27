@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./routes/auth.route.js";
 import documentRoutes from "./routes/document.route.js";
 import chatRoutes from "./routes/chat.route.js";
+import dashboardRoutes from "./routes/dashboard.route.js";
 
 const app = express();
 
@@ -32,5 +33,8 @@ app.use("/api/documents", documentRoutes);
 
 // Chat & Conversation routes
 app.use("/api", chatRoutes);
+
+// Dashboard & Metrics routes
+app.use("/api/dashboard", dashboardRoutes);
 
 export default app;

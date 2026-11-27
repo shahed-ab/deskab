@@ -94,7 +94,7 @@ ${formattedSources}`;
       !anthropicKey.startsWith("your_") &&
       !anthropicKey.includes("placeholder");
 
-    let inputTokens = Math.ceil((systemPrompt.length + question.length) / 4);
+    const inputTokens = Math.ceil((systemPrompt.length + question.length) / 4);
     let outputTokens = 0;
 
     if (isRealGemini) {

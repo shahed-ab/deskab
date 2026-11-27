@@ -259,6 +259,64 @@ export class ChatController {
         sortOption = { messageCount: -1 };
       }
 
+      if (q && typeof q === "string" && q.trim()) {
+        const trimmed = q.trim();
+        const searchRegex = { $regex: trimmed, $options: "i" };
+
+        const [matchingMessages, matchingDocs] = await Promise.all([
+          Message.find({
+            userId,
+            role: "user",
+            content: searchRegex,
+          })
+            .select("conversationId")
+            .lean(),
+          DocModel.find({
+            userId: new mongoose.Types.ObjectId(userId),
+            originalName: searchRegex,
+          })
+            .select("_id")
+            .lean(),
+        ]);
+
+        const msgConvIds = matchingMessages.map((m) => m.conversationId);
+        const docIds = matchingDocs.map((d) => d._id);
+
+        query.$or = [
+          { title: searchRegex },
+          { _id: { $in: msgConvIds } },
+          { referencedDocumentIds: { $in: docIds } },
+        ];
+      }
+
+      if (starred === "true" || starred === "1") {
+        query.starred = true;
+      }
+
+      if (documentId && typeof documentId === "string" && documentId !== "all") {
+        query.referencedDocumentIds = new mongoose.Types.ObjectId(documentId);
+      }
+
+      const { dateRange } = req.query;
+      if (dateRange && typeof dateRange === "string" && dateRange !== "all") {
+        const now = new Date();
+        if (dateRange === "today") {
+          const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          query.createdAt = { $gte: startOfToday };
+        } else if (dateRange === "7d") {
+          const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          query.createdAt = { $gte: sevenDaysAgo };
+        } else if (dateRange === "30d") {
+          const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+          query.createdAt = { $gte: thirtyDaysAgo };
+        }
+      } else if (from || to) {
+        const dateFilter: Record<string, unknown> = {};
+        if (from) dateFilter.$gte = new Date(from as string);
+        if (to) dateFilter.$lte = new Date(to as string);
+        query.createdAt = dateFilter;
+      }
+
       const [conversations, total] = await Promise.all([
         Conversation.find(query)
           .sort(sortOption)
@@ -268,8 +326,52 @@ export class ChatController {
         Conversation.countDocuments(query),
       ]);
 
+      // Enrich conversations with first question snippet and citation references
+      const enrichedConversations = await Promise.all(
+        conversations.map(async (conv: any) => {
+          const [firstUserMsg, assistantMsgs] = await Promise.all([
+            Message.findOne({ conversationId: conv._id, userId, role: "user" })
+              .sort({ createdAt: 1 })
+              .select("content")
+              .lean(),
+            Message.find({ conversationId: conv._id, userId, role: "assistant" })
+              .select("citations notFound feedback")
+              .lean(),
+          ]);
+
+          const citationMap = new Map<string, { docName: string; page?: number; section?: string }>();
+          let hasCitations = false;
+          let hasUpFeedback = false;
+
+          for (const msg of assistantMsgs) {
+            if (msg.feedback === "up") hasUpFeedback = true;
+            if (msg.citations && msg.citations.length > 0) {
+              hasCitations = true;
+              for (const c of msg.citations) {
+                const key = `${c.docName}-${c.page || c.section || ""}`;
+                if (!citationMap.has(key)) {
+                  citationMap.set(key, {
+                    docName: c.docName,
+                    page: c.page,
+                    section: c.section,
+                  });
+                }
+              }
+            }
+          }
+
+          return {
+            ...conv,
+            firstQuestion: firstUserMsg ? firstUserMsg.content : "",
+            citations: Array.from(citationMap.values()),
+            hasCitations,
+            isResolved: hasCitations || hasUpFeedback,
+          };
+        })
+      );
+
       res.status(200).json({
-        conversations,
+        conversations: enrichedConversations,
         pagination: {
           page: pageNum,
           limit: limitNum,
@@ -280,6 +382,57 @@ export class ChatController {
     } catch (err: any) {
       console.error("Error fetching conversations:", err);
       res.status(500).json({ error: "Failed to fetch conversations" });
+    }
+  }
+
+  /**
+   * GET /api/conversations/stats
+   */
+  static async getConversationStats(req: Request, res: Response): Promise<void> {
+    try {
+      const userId = req.user!.id;
+      const userObjId = new mongoose.Types.ObjectId(userId);
+
+      const now = new Date();
+      const startOf7Days = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+      const [
+        totalConversations,
+        conversationsThisWeek,
+        starredCount,
+        referencedAgg,
+        totalDocs,
+        helpfulCount,
+        totalAssistantCount,
+      ] = await Promise.all([
+        Conversation.countDocuments({ userId }),
+        Conversation.countDocuments({ userId, createdAt: { $gte: startOf7Days } }),
+        Conversation.countDocuments({ userId, starred: true }),
+        Conversation.aggregate([
+          { $match: { userId } },
+          { $unwind: "$referencedDocumentIds" },
+          { $group: { _id: "$referencedDocumentIds" } },
+          { $count: "count" },
+        ]),
+        DocModel.countDocuments({ userId: userObjId }),
+        Message.countDocuments({ userId, role: "assistant", feedback: "up" }),
+        Message.countDocuments({ userId, role: "assistant" }),
+      ]);
+
+      const uniqueSourcesReferenced = referencedAgg[0]?.count || 0;
+
+      res.status(200).json({
+        totalConversations,
+        conversationsThisWeek,
+        starredCount,
+        uniqueSourcesReferenced,
+        totalDocs,
+        helpfulCount,
+        totalAssistantCount,
+      });
+    } catch (err: any) {
+      console.error("Error fetching conversation stats:", err);
+      res.status(500).json({ error: "Failed to fetch conversation stats" });
     }
   }
 

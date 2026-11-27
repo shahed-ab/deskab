@@ -11,6 +11,7 @@ router.use(requireAuth);
 router.post("/chat", ChatController.streamChat);
 
 // Conversations CRUD
+router.get("/conversations/stats", ChatController.getConversationStats);
 router.get("/conversations", ChatController.getConversations);
 router.get("/conversations/:id", ChatController.getConversationById);
 router.patch("/conversations/:id", ChatController.updateConversation);

@@ -8,6 +8,7 @@ interface AuthContextType {
   login: (email: string, password: string, remember?: boolean) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (updatedUser: Partial<UserProfile>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,12 +28,11 @@ export const DEFAULT_DEV_USER: UserProfile = {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Signin/Signup disabled: initialize with default dev user
-  const [user, setUser] = useState<UserProfile | null>(DEFAULT_DEV_USER);
-  const [accessToken, setAccessToken] = useState<string | null>("dev-mock-access-token");
-  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Optional silent check, but keep dev user if unauthenticated
+  // Silent session refresh check on load
   useEffect(() => {
     let isMounted = true;
 
@@ -42,12 +42,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (isMounted && data?.user) {
           setUser(data.user);
           setAccessToken(data.accessToken);
+        } else if (isMounted) {
+          setUser(null);
+          setAccessToken(null);
         }
       } catch {
-        // Fall back to default dev user
         if (isMounted) {
-          setUser(DEFAULT_DEV_USER);
-          setAccessToken("dev-mock-access-token");
+          setUser(null);
+          setAccessToken(null);
         }
       } finally {
         if (isMounted) {
@@ -62,6 +64,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isMounted = false;
     };
   }, []);
+
+  // Proactive token refresh every 13 minutes (access token lifetime: 15 min)
+  useEffect(() => {
+    if (!accessToken) return;
+
+    const interval = setInterval(async () => {
+      try {
+        const data = await refreshApi();
+        if (data?.accessToken) {
+          setAccessToken(data.accessToken);
+          if (data.user) setUser(data.user);
+        }
+      } catch {
+        // Token expired or revoked
+        setUser(null);
+        setAccessToken(null);
+      }
+    }, 13 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, [accessToken]);
 
   const login = useCallback(async (email: string, password: string, remember?: boolean) => {
     const data = await loginApi({ email, password, remember });
@@ -84,6 +107,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const updateUser = useCallback((updatedUser: Partial<UserProfile>) => {
+    setUser((prev) => (prev ? { ...prev, ...updatedUser } : prev));
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -93,6 +120,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         register,
         logout,
+        updateUser,
       }}
     >
       {children}

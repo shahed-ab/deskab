@@ -106,3 +106,4 @@ MessageSchema.index({ userId: 1, createdAt: 1 });
 MessageSchema.index({ content: "text" });
 
 export const Message = mongoose.model<IMessage>("Message", MessageSchema);
+export const MessageModel = Message;

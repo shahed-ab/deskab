@@ -71,3 +71,4 @@ ChunkSchema.index({ documentId: 1, userId: 1 });
 ChunkSchema.index({ userId: 1 });
 
 export const Chunk = mongoose.model<IChunk>("Chunk", ChunkSchema);
+export const ChunkModel = Chunk;

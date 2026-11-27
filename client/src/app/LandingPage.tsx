@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Bot,
   ArrowRight,
@@ -20,14 +20,49 @@ import {
   CheckCircle2,
   X,
   Sliders,
+  CreditCard,
+  Crown,
+  Loader2,
 } from "lucide-react";
 import { useTheme } from "@/lib/theme/ThemeContext";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { createCheckoutSessionApi } from "@/lib/api/payment";
 
 export const LandingPage: React.FC = () => {
   const { actualTheme, toggleTheme } = useTheme();
+  const { user, accessToken } = useAuth();
+  const navigate = useNavigate();
+
   const [showDemoModal, setShowDemoModal] = useState<boolean>(false);
   const [copiedSnippet, setCopiedSnippet] = useState<boolean>(false);
   const [activeCitation, setActiveCitation] = useState<number | null>(null);
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
+  const [checkoutLoading, setCheckoutLoading] = useState<boolean>(false);
+
+  const handleUpgrade = async (plan: "pro" | "enterprise") => {
+    if (plan === "enterprise") {
+      window.location.href = "mailto:sales@deskab.ai?subject=DeskAB%20Enterprise%20Inquiry";
+      return;
+    }
+
+    if (!user || !accessToken) {
+      navigate("/auth", { state: { from: { pathname: "/dashboard" } } });
+      return;
+    }
+
+    try {
+      setCheckoutLoading(true);
+      const { url } = await createCheckoutSessionApi(accessToken, plan, billingCycle);
+      if (url) {
+        window.location.href = url;
+      }
+    } catch (err) {
+      console.error("Checkout error:", err);
+      alert("Failed to initiate Stripe checkout. Please ensure you are logged in.");
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
 
   const handleCopySample = () => {
     navigator.clipboard.writeText(
@@ -66,12 +101,12 @@ export const LandingPage: React.FC = () => {
             >
               How it works
             </a>
-            <div className="flex items-center gap-1.5 cursor-default">
-              <span className="text-slate-500 dark:text-slate-400">Pricing</span>
-              <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                Free Beta
-              </span>
-            </div>
+            <a
+              href="#pricing"
+              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+            >
+              Pricing
+            </a>
           </nav>
 
           {/* Actions */}
@@ -85,16 +120,16 @@ export const LandingPage: React.FC = () => {
               {actualTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
             <Link
-              to="/dashboard"
+              to={user ? "/dashboard" : "/auth"}
               className="text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
-              Log in
+              {user ? "Dashboard" : "Log in"}
             </Link>
             <Link
-              to="/dashboard"
+              to={user ? "/dashboard" : "/auth?mode=signup"}
               className="text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow-indigo-500/20 active:scale-[0.98]"
             >
-              Get started
+              {user ? "Open App" : "Get started"}
             </Link>
           </div>
         </div>
@@ -654,6 +689,229 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* Pricing Section */}
+      <section
+        id="pricing"
+        className="py-20 sm:py-28 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 transition-colors"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 text-xs font-semibold mb-3 border border-indigo-200 dark:border-indigo-800">
+              TRANSPARENT PRICING
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">
+              Simple, predictable pricing for teams of all sizes
+            </h2>
+            <p className="text-slate-600 dark:text-slate-400 text-base leading-relaxed">
+              Start free during public beta, upgrade anytime with Stripe to unlock 10 GB storage and
+              high-speed priority vector retrieval.
+            </p>
+
+            {/* Monthly / Yearly Toggle */}
+            <div className="mt-8 inline-flex items-center p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <button
+                type="button"
+                onClick={() => setBillingCycle("monthly")}
+                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+                  billingCycle === "monthly"
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Monthly billing
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("yearly")}
+                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+                  billingCycle === "yearly"
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                <span>Annual billing</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white">
+                  Save 20%
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+            {/* Plan 1: Free Starter */}
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+              <div>
+                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  Starter (Free Beta)
+                </div>
+                <div className="flex items-baseline gap-1 mb-2">
+                  <span className="text-4xl font-extrabold text-slate-900 dark:text-white">$0</span>
+                  <span className="text-xs text-slate-400 font-medium">/ month</span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                  Instant document intelligence for individuals and evaluation teams.
+                </p>
+
+                <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>
+                      <strong>500 MB</strong> document storage
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>PDF, DOCX, TXT, MD ingestion</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>Atlas dense vector search</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>Page-level Source Inspector</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>Full chat history & search</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-8">
+                <Link
+                  to={user ? "/dashboard" : "/auth?mode=signup"}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+                >
+                  {user ? "Current Plan (Free)" : "Get started free"}
+                </Link>
+              </div>
+            </div>
+
+            {/* Plan 2: Pro (Stripe Powered) */}
+            <div className="relative bg-white dark:bg-slate-900 rounded-3xl p-8 border-2 border-indigo-600 shadow-xl flex flex-col justify-between">
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-bold tracking-wide uppercase shadow-sm flex items-center gap-1">
+                <Crown className="h-3 w-3" /> Most Popular
+              </div>
+
+              <div>
+                <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-2">
+                  Pro Plan
+                </div>
+                <div className="flex items-baseline gap-1 mb-2">
+                  <span className="text-4xl font-extrabold text-slate-900 dark:text-white">
+                    {billingCycle === "yearly" ? "$24" : "$29"}
+                  </span>
+                  <span className="text-xs text-slate-400 font-medium">
+                    / month {billingCycle === "yearly" && "(billed $290/yr)"}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                  Expanded storage and high-speed priority RAG for support and engineering desks.
+                </p>
+
+                <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-indigo-600 shrink-0" />
+                    <span>
+                      <strong>10 GB</strong> document storage (20x capacity)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-indigo-600 shrink-0" />
+                    <span>Priority high-speed vector retrieval</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-indigo-600 shrink-0" />
+                    <span>Sub-second SSE token streaming</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-indigo-600 shrink-0" />
+                    <span>Unlimited chat queries & scope filters</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-indigo-600 shrink-0" />
+                    <span>Audit log JSON exports & priority support</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-8">
+                <button
+                  type="button"
+                  onClick={() => handleUpgrade("pro")}
+                  disabled={checkoutLoading}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/30 transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  {checkoutLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" /> Redirecting to Stripe...
+                    </>
+                  ) : (
+                    <>
+                      <CreditCard className="h-4 w-4" /> Upgrade to Pro with Stripe
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Plan 3: Enterprise */}
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+              <div>
+                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  Enterprise
+                </div>
+                <div className="flex items-baseline gap-1 mb-2">
+                  <span className="text-4xl font-extrabold text-slate-900 dark:text-white">
+                    Custom
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                  Dedicated infrastructure, custom model endpoints, and SLA guarantees for
+                  enterprise scale.
+                </p>
+
+                <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>
+                      <strong>Unlimited</strong> document storage quota
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>Dedicated tenant & vector cluster</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>Custom embedding & LLM models</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>99.9% availability SLA agreement</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>Dedicated technical account manager</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-8">
+                <button
+                  type="button"
+                  onClick={() => handleUpgrade("enterprise")}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm transition-colors cursor-pointer"
+                >
+                  Contact Sales →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Final Call to Action Banner */}
       <section className="py-16 sm:py-24 bg-slate-50 dark:bg-slate-950 transition-colors">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
@@ -728,10 +986,9 @@ export const LandingPage: React.FC = () => {
             <a href="#how-it-works" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               How it works
             </a>
-            <div className="flex items-center gap-1 text-slate-400 cursor-default">
-              <span>Pricing</span>
-              <span className="text-[10px] text-emerald-600 font-semibold">(Free Beta)</span>
-            </div>
+            <a href="#pricing" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              Pricing
+            </a>
             <Link to="/privacy" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               Privacy Policy
             </Link>

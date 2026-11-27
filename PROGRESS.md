@@ -36,4 +36,6 @@ Built: Top Bar Notifications & Help Popovers (Interactive notifications popover 
 Files touched: client/src/components/layout/AppShell.tsx, PROGRESS.md.
 Built: Sidebar Logo Navigation to Landing Page (Linked DeskAB sidebar brand logo and title to '/' with hover states and title affordance).
 Files touched: client/src/components/layout/AppShell.tsx, PROGRESS.md.
-Next: Phase 10 - Hardening, evaluation (25-question evaluation set & script, MIN_SCORE tuning), Playwright smoke tests, and production deployment readiness.
+Built: Backend Security Hardening, Strict JWT Auth, and Stripe Payments (Cryptographic 512-bit JWT secrets, Helmet security headers, Express rate limiters for auth/chat/upload, strict 401 JWT requireAuth middleware, Stripe checkout session, webhook handler, customer billing portal, User model subscription fields, activated client AuthGuard & AuthPage at /auth, Pricing section on LandingPage with monthly/yearly toggle, and Billing tab in SettingsPage).
+Files touched: server/src/app.ts, server/src/middleware/*, server/src/controllers/payment.controller.ts, server/src/routes/payment.route.ts, server/src/models/user.model.ts, client/src/App.tsx, client/src/components/layout/AuthGuard.tsx, client/src/lib/auth/AuthContext.tsx, client/src/app/LandingPage.tsx, client/src/app/SettingsPage.tsx, client/src/lib/api/payment.ts, PROGRESS.md.
+Next: Phase 10 - Evaluation set (25 questions & evaluation script, MIN_SCORE tuning), Playwright smoke tests, and production deployment.

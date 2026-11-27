@@ -87,13 +87,13 @@ export async function getDashboardSummary(req: AuthRequest, res: Response) {
       : 0;
 
     // 5. Recent conversations (latest 4)
-    const recentConvs = await ConversationModel.find({ userId: userObjectId })
+    const recentConvs = await ConversationModel.find({ userId })
       .sort({ updatedAt: -1 })
       .limit(4)
       .lean();
 
     const recentConversations = await Promise.all(
-      recentConvs.map(async (conv) => {
+      recentConvs.map(async (conv: any) => {
         // Find latest assistant answer for preview and source tags
         const lastAssistantMsg = await MessageModel.findOne({
           conversationId: conv._id,
@@ -116,8 +116,8 @@ export async function getDashboardSummary(req: AuthRequest, res: Response) {
           if (lastAssistantMsg.citations && lastAssistantMsg.citations.length > 0) {
             hasVerified = true;
             const uniqueDocs = Array.from(
-              new Set(lastAssistantMsg.citations.map((c) => c.docName).filter(Boolean))
-            );
+              new Set(lastAssistantMsg.citations.map((c: any) => c.docName).filter(Boolean))
+            ) as string[];
             sources = uniqueDocs;
           }
         }
@@ -212,7 +212,7 @@ export async function getQuestionsOverTime(req: AuthRequest, res: Response) {
     // Average latency
     let totalLatencyMs = 0;
     let latencyCount = 0;
-    assistantMessages.forEach((msg) => {
+    assistantMessages.forEach((msg: any) => {
       if (typeof msg.latencyMs === "number" && msg.latencyMs > 0) {
         totalLatencyMs += msg.latencyMs;
         latencyCount += 1;
@@ -240,14 +240,14 @@ export async function getQuestionsOverTime(req: AuthRequest, res: Response) {
       dayEnd.setHours(23, 59, 59, 999);
 
       const dayUserMsgs = userMessages.filter(
-        (m) => m.createdAt >= dayStart && m.createdAt <= dayEnd
+        (m: any) => m.createdAt >= dayStart && m.createdAt <= dayEnd
       );
       const dayAsstMsgs = assistantMessages.filter(
-        (m) => m.createdAt >= dayStart && m.createdAt <= dayEnd
+        (m: any) => m.createdAt >= dayStart && m.createdAt <= dayEnd
       );
 
       const citedAsstMsgs = dayAsstMsgs.filter(
-        (m) => m.citations && m.citations.length > 0
+        (m: any) => m.citations && m.citations.length > 0
       );
 
       const citedPct = dayAsstMsgs.length > 0

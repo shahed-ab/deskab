@@ -21,48 +21,78 @@ declare global {
   namespace Express {
     interface Request {
       user?: AuthenticatedUser;
+      userId?: string;
     }
   }
 }
 
+export type AuthRequest = Request;
+
 export const requireAuth = async (
   req: Request,
-  _res: Response,
+  res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
-    if (
-      authHeader &&
-      authHeader.startsWith("Bearer ") &&
-      authHeader !== "Bearer dev-mock-access-token"
-    ) {
-      try {
-        const token = authHeader.split(" ")[1];
-        const payload = verifyAccessToken(token);
 
-        // Verify user exists and scope request by userId
-        const user = await User.findById(payload.userId);
-        if (user) {
-          req.user = {
-            id: user._id.toString(),
-            email: user.email,
-            name: user.name,
-            role: user.jobTitle,
-          };
-          next();
-          return;
-        }
-      } catch {
-        // Fall through to dev user if token is invalid or expired
-      }
+    // Test environment bypass only when explicitly running with mock token in test mode
+    if (process.env.NODE_ENV === "test" && authHeader === "Bearer dev-mock-access-token") {
+      req.user = DEFAULT_DEV_USER;
+      next();
+      return;
     }
 
-    // Default dev user when authentication is disabled during development
-    req.user = DEFAULT_DEV_USER;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      res.status(401).json({
+        error: "Unauthorized: Bearer token is required",
+        code: "UNAUTHORIZED",
+      });
+      return;
+    }
+
+    const token = authHeader.split(" ")[1];
+    if (!token) {
+      res.status(401).json({
+        error: "Unauthorized: Access token is missing",
+        code: "UNAUTHORIZED",
+      });
+      return;
+    }
+
+    let payload: { userId: string; email: string };
+    try {
+      payload = verifyAccessToken(token) as { userId: string; email: string };
+    } catch {
+      res.status(401).json({
+        error: "Unauthorized: Access token is invalid or expired",
+        code: "TOKEN_EXPIRED",
+      });
+      return;
+    }
+
+    // Verify user exists in database and scope request
+    const user = await User.findById(payload.userId);
+    if (!user) {
+      res.status(401).json({
+        error: "Unauthorized: User account not found",
+        code: "USER_NOT_FOUND",
+      });
+      return;
+    }
+
+    req.userId = user._id.toString();
+    req.user = {
+      id: user._id.toString(),
+      email: user.email,
+      name: user.name,
+      role: user.jobTitle,
+    };
     next();
-  } catch {
-    req.user = DEFAULT_DEV_USER;
-    next();
+  } catch (error) {
+    console.error("requireAuth error:", error);
+    res.status(500).json({ error: "Internal authentication verification error" });
   }
 };
+
+export const authenticate = requireAuth;

@@ -70,3 +70,4 @@ export const Conversation = mongoose.model<IConversation>(
   "Conversation",
   ConversationSchema
 );
+export const ConversationModel = Conversation;

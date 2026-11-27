@@ -102,15 +102,16 @@ async function runChatTests() {
 
   // 5. Chat History grouping logic helper test
   const now = new Date();
-  const todayDate = new Date(now.getTime() - 1000 * 60 * 30); // 30 mins ago
-  const yesterdayDate = new Date(now.getTime() - 1000 * 60 * 60 * 26); // 26 hours ago
-  const lastWeekDate = new Date(now.getTime() - 1000 * 60 * 60 * 24 * 4); // 4 days ago
-  const earlierDate = new Date(now.getTime() - 1000 * 60 * 60 * 24 * 14); // 14 days ago
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfYesterday = new Date(startOfToday.getTime() - 24 * 60 * 60 * 1000);
+  const startOf7Days = new Date(startOfToday.getTime() - 6 * 24 * 60 * 60 * 1000);
+
+  const todayDate = new Date(startOfToday.getTime() + 1000 * 60); // earlier today
+  const yesterdayDate = new Date(startOfYesterday.getTime() + 1000 * 60 * 60 * 12); // noon yesterday
+  const lastWeekDate = new Date(startOf7Days.getTime() + 1000 * 60 * 60 * 24); // 5 days ago
+  const earlierDate = new Date(startOf7Days.getTime() - 1000 * 60 * 60 * 24); // 8 days ago
 
   const getGroup = (d: Date) => {
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const startOfYesterday = new Date(startOfToday.getTime() - 24 * 60 * 60 * 1000);
-    const startOf7Days = new Date(startOfToday.getTime() - 6 * 24 * 60 * 60 * 1000);
     if (d >= startOfToday) return "Today";
     if (d >= startOfYesterday) return "Yesterday";
     if (d >= startOf7Days) return "Last 7 days";

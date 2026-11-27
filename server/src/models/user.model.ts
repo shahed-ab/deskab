@@ -18,6 +18,11 @@ export interface IUser extends Document {
   timezone: string;
   preferences: IUserPreferences;
   tokenVersion: number;
+  plan: "free" | "pro" | "enterprise";
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  subscriptionStatus: "active" | "canceled" | "past_due" | "incomplete" | "trialing" | "none";
+  currentPeriodEnd?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -73,6 +78,29 @@ const UserSchema = new Schema<IUser>(
     tokenVersion: {
       type: Number,
       default: 0,
+    },
+    plan: {
+      type: String,
+      enum: ["free", "pro", "enterprise"],
+      default: "free",
+    },
+    stripeCustomerId: {
+      type: String,
+      default: undefined,
+      index: true,
+    },
+    stripeSubscriptionId: {
+      type: String,
+      default: undefined,
+    },
+    subscriptionStatus: {
+      type: String,
+      enum: ["active", "canceled", "past_due", "incomplete", "trialing", "none"],
+      default: "none",
+    },
+    currentPeriodEnd: {
+      type: Date,
+      default: undefined,
     },
   },
   {

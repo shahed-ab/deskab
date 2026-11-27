@@ -12,7 +12,7 @@ export interface ICitation {
   snippet: string;
 }
 
-export interface IMessage extends Document {
+export interface IMessage extends Omit<Document, "model"> {
   conversationId: mongoose.Types.ObjectId;
   userId: string;
   role: "user" | "assistant";

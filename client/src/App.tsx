@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth/AuthContext";
+import { ThemeProvider } from "@/lib/theme/ThemeContext";
 import { AuthGuard } from "@/components/layout/AuthGuard";
 import { AppShell } from "@/components/layout/AppShell";
 import { LandingPage } from "@/app/LandingPage";
@@ -13,30 +14,32 @@ import { NotFoundPage } from "@/app/NotFoundPage";
 
 export default function App(): React.ReactElement {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          {/* Public Routes - /auth redirects directly to dashboard while auth is disabled */}
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Public Routes - /auth redirects directly to dashboard while auth is disabled */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
 
-          {/* Protected Logged-in App Shell */}
-          <Route element={<AuthGuard />}>
-            <Route element={<AppShell />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/documents" element={<DocumentsPage />} />
-              <Route path="/chat" element={<ChatPage />} />
-              <Route path="/chat/:conversationId" element={<ChatPage />} />
-              <Route path="/history" element={<HistoryPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/app" element={<Navigate to="/dashboard" replace />} />
+            {/* Protected Logged-in App Shell */}
+            <Route element={<AuthGuard />}>
+              <Route element={<AppShell />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/documents" element={<DocumentsPage />} />
+                <Route path="/chat" element={<ChatPage />} />
+                <Route path="/chat/:conversationId" element={<ChatPage />} />
+                <Route path="/history" element={<HistoryPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/app" element={<Navigate to="/dashboard" replace />} />
+              </Route>
             </Route>
-          </Route>
 
-          {/* 404 Catch-All */}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            {/* 404 Catch-All */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

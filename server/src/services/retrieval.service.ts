@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { Chunk, IChunk } from "../models/chunk.model.js";
-import { Document as DocModel } from "../models/document.model.js";
+import { DocumentModel as DocModel } from "../models/document.model.js";
 import { EmbedderService } from "./embedder.service.js";
 
 export interface RetrievedChunk {
@@ -61,7 +61,7 @@ export class RetrievalService {
       };
 
       const results = await Chunk.aggregate([
-        { $vectorSearch: vectorSearchStage },
+        { $vectorSearch: vectorSearchStage } as mongoose.PipelineStage,
         {
           $project: {
             _id: 1,

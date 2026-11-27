@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import { Conversation } from "../models/conversation.model.js";
 import { Message } from "../models/message.model.js";
 import { Chunk } from "../models/chunk.model.js";
-import { Document as DocModel } from "../models/document.model.js";
+import { DocumentModel as DocModel } from "../models/document.model.js";
 import { RetrievalService } from "../services/retrieval.service.js";
 import { LlmService } from "../services/llm.service.js";
 
@@ -279,8 +279,10 @@ export class ChatController {
             .lean(),
         ]);
 
-        const msgConvIds = matchingMessages.map((m) => m.conversationId);
-        const docIds = matchingDocs.map((d) => d._id);
+        const msgConvIds = matchingMessages.map(
+          (m: { conversationId: mongoose.Types.ObjectId }) => m.conversationId
+        );
+        const docIds = matchingDocs.map((d: { _id: mongoose.Types.ObjectId }) => d._id);
 
         query.$or = [
           { title: searchRegex },

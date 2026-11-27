@@ -290,17 +290,17 @@ export const DocumentsPage: React.FC = () => {
   const availableBytes = stats ? Math.max(0, stats.storageQuotaBytes - stats.storageUsedBytes) : 0;
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 transition-colors duration-200">
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Documents</h1>
-            <span className="rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-semibold text-indigo-600 border border-indigo-100/60">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Documents</h1>
+            <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-3 py-0.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 border border-indigo-100/60 dark:border-indigo-900">
               {stats?.totalDocuments ?? 0} files
             </span>
           </div>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Manage enterprise knowledge base files, vector indexing pipeline, and chunked high-density source embeddings.
           </p>
         </div>
@@ -318,53 +318,53 @@ export const DocumentsPage: React.FC = () => {
 
       {/* Error alert if any */}
       {error && (
-        <div className="flex items-center justify-between rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+        <div className="flex items-center justify-between rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 p-4 text-sm text-red-700 dark:text-red-300">
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-5 w-5 flex-shrink-0 text-red-500" />
+            <AlertCircle className="h-5 w-5 flex-shrink-0 text-red-500 dark:text-red-400" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="text-red-500 hover:text-red-700">
+          <button onClick={() => setError(null)} className="text-red-500 hover:text-red-700 dark:hover:text-red-300">
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
       {/* Quota & Storage Bar Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs transition-colors">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900">
               <Database className="h-6 w-6" />
             </div>
             <div>
               <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold text-slate-900">
+                <span className="text-lg font-bold text-slate-900 dark:text-white">
                   {formatBytes(stats?.storageUsedBytes || 0)}
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   of {formatBytes(stats?.storageQuotaBytes || 500 * 1024 * 1024)} limit ({quotaPercent}%)
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">Enterprise Vector Quota</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Enterprise Vector Quota</p>
             </div>
           </div>
 
           <div className="flex-1 max-w-xl px-2">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
               <div
                 className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-500"
                 style={{ width: `${Math.max(quotaPercent, 2)}%` }}
               />
             </div>
-            <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+            <div className="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span>{formatBytes(availableBytes)} available</span>
               <span>Tier: Multi-tenant High Perf</span>
             </div>
           </div>
 
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60 shadow-sm">
-              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800 shadow-2xs">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               {(stats?.totalChunksIndexed ?? 0).toLocaleString()} Chunks indexed
             </span>
           </div>
@@ -389,20 +389,20 @@ export const DocumentsPage: React.FC = () => {
         onDragLeave={onDragLeave}
         onDrop={onDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-10 text-center transition-all cursor-pointer ${
+        className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 sm:p-10 text-center transition-all cursor-pointer ${
           isDragging
-            ? "border-indigo-500 bg-indigo-50/50"
-            : "border-slate-200 bg-slate-50/40 hover:border-indigo-400 hover:bg-slate-50"
+            ? "border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30"
+            : "border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 hover:border-indigo-400 dark:hover:border-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800/40"
         }`}
       >
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-sm group-hover:scale-105 transition-transform">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 shadow-xs group-hover:scale-105 transition-transform">
           <UploadCloud className="h-7 w-7" />
         </div>
-        <h3 className="text-base font-semibold text-slate-900">
+        <h3 className="text-base font-semibold text-slate-900 dark:text-white">
           Drag and drop company documents here, or{" "}
-          <span className="text-indigo-600 hover:underline">browse files</span>
+          <span className="text-indigo-600 dark:text-indigo-400 hover:underline">browse files</span>
         </h3>
-        <p className="mt-1.5 max-w-lg text-xs text-slate-500">
+        <p className="mt-1.5 max-w-lg text-xs text-slate-500 dark:text-slate-400">
           Supports PDF, DOCX, TXT, MD up to 10MB each. Automatic OCR, semantic cleansing, and dense vector chunking enabled.
         </p>
 
@@ -411,12 +411,12 @@ export const DocumentsPage: React.FC = () => {
           {["PDF", "DOCX", "MARKDOWN", "TXT"].map((fmt) => (
             <span
               key={fmt}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 shadow-2xs"
+              className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 shadow-2xs"
             >
               {fmt}
             </span>
           ))}
-          <span className="rounded-md border border-dashed border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-400">
+          <span className="rounded-md border border-dashed border-slate-200 dark:border-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
             CSV
           </span>
         </div>
@@ -424,20 +424,20 @@ export const DocumentsPage: React.FC = () => {
 
       {/* Live Uploading Progress Banner (matches screenshot) */}
       {activeUpload && (
-        <div className="rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm animate-fadeIn">
+        <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-white dark:bg-slate-900 p-4 shadow-xs animate-fadeIn transition-colors">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 font-bold text-xs border border-red-100">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-bold text-xs border border-red-100 dark:border-red-900">
                 PDF
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-900">{activeUpload.fileName}</span>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white">{activeUpload.fileName}</span>
+                  <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
                     {activeUpload.sizeFormatted}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-indigo-600 mt-0.5">
+                <div className="flex items-center gap-2 text-xs text-indigo-600 dark:text-indigo-400 mt-0.5">
                   <Loader2 className="h-3 w-3 animate-spin" />
                   <span>{activeUpload.stageText}</span>
                 </div>
@@ -445,16 +445,16 @@ export const DocumentsPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-sm font-bold text-slate-800">{activeUpload.progress}%</span>
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{activeUpload.progress}%</span>
               <button
                 onClick={() => setActiveUpload(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-md"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div
               className="h-full bg-indigo-600 rounded-full transition-all duration-300"
               style={{ width: `${activeUpload.progress}%` }}
@@ -484,14 +484,14 @@ export const DocumentsPage: React.FC = () => {
                 }}
                 className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
                   isActive
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                    ? "bg-indigo-600 text-white shadow-xs"
+                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                    isActive ? "bg-indigo-700 text-white" : "bg-slate-100 text-slate-500"
+                    isActive ? "bg-indigo-700 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                   }`}
                 >
                   {tab.count}
@@ -506,7 +506,7 @@ export const DocumentsPage: React.FC = () => {
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium border transition-colors ${
               showEmptyPreview
                 ? "bg-slate-900 text-white border-slate-900"
-                : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
+                : "bg-white text-slate-500 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
             }`}
           >
             <Eye className="h-3.5 w-3.5" />
@@ -526,19 +526,19 @@ export const DocumentsPage: React.FC = () => {
                 setPage(1);
               }}
               placeholder="Filter list..."
-              className="h-9 w-60 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="h-9 w-60 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pl-9 pr-3 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400">Sort:</span>
+            <span className="text-xs text-slate-400 dark:text-slate-500">Sort:</span>
             <select
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-xs font-medium text-slate-700 dark:text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
             >
               <option value="newest">Newest uploaded</option>
               <option value="oldest">Oldest uploaded</option>
@@ -551,12 +551,12 @@ export const DocumentsPage: React.FC = () => {
 
       {/* Main Document Table / Empty State */}
       {showEmptyPreview || (documents.length === 0 && !loading) ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 mb-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-12 text-center shadow-xs transition-colors">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 mb-4">
             <FileText className="h-7 w-7 text-indigo-500" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900">No documents found</h3>
-          <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">No documents found</h3>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             {searchQuery || selectedType !== "all"
               ? "No files match your current filters. Try resetting the search or category."
               : "Upload policies, runbooks, or contracts to begin asking questions with verified citations."}
@@ -575,17 +575,17 @@ export const DocumentsPage: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs transition-colors">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/60 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/60 text-[11px] font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                   <th className="py-3.5 pl-5 pr-2 w-10">
                     <input
                       type="checkbox"
                       checked={selectedIds.size === documents.length && documents.length > 0}
                       onChange={toggleSelectAll}
-                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/20"
+                      className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500/20"
                     />
                   </th>
                   <th className="py-3.5 px-4">DOCUMENT TITLE</th>
@@ -596,14 +596,14 @@ export const DocumentsPage: React.FC = () => {
                   <th className="py-3.5 pr-6 pl-4 text-right">ACTIONS</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                 {documents.map((doc) => {
                   const isChecked = selectedIds.has(doc._id);
                   return (
                     <tr
                       key={doc._id}
-                      className={`hover:bg-slate-50/80 transition-colors ${
-                        isChecked ? "bg-indigo-50/30" : ""
+                      className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-colors ${
+                        isChecked ? "bg-indigo-50/30 dark:bg-indigo-950/30" : ""
                       }`}
                     >
                       {/* Checkbox */}
@@ -612,7 +612,7 @@ export const DocumentsPage: React.FC = () => {
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => toggleSelect(doc._id)}
-                          className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/20"
+                          className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500/20"
                         />
                       </td>
 
@@ -621,17 +621,17 @@ export const DocumentsPage: React.FC = () => {
                         <div className="flex items-center gap-3">
                           {getDocIcon(doc.ext)}
                           <div>
-                            <div className="font-semibold text-slate-900 hover:text-indigo-600 transition-colors cursor-pointer line-clamp-1">
+                            <div className="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer line-clamp-1">
                               {doc.originalName}
                             </div>
-                            <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-400">
+                            <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500">
                               <span>
                                 {doc.pageCount} {doc.pageCount === 1 ? "page" : "pages"}
                               </span>
                               {doc.tag && (
                                 <>
                                   <span>•</span>
-                                  <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
+                                  <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-medium text-slate-600 dark:text-slate-300">
                                     {doc.tag}
                                   </span>
                                 </>
@@ -642,17 +642,17 @@ export const DocumentsPage: React.FC = () => {
                       </td>
 
                       {/* Size */}
-                      <td className="py-4 px-4 font-medium text-slate-700">
+                      <td className="py-4 px-4 font-medium text-slate-700 dark:text-slate-300">
                         {formatBytes(doc.sizeBytes)}
                       </td>
 
                       {/* Uploaded Date */}
-                      <td className="py-4 px-4 text-slate-500">{formatDate(doc.createdAt)}</td>
+                      <td className="py-4 px-4 text-slate-500 dark:text-slate-400">{formatDate(doc.createdAt)}</td>
 
                       {/* Embeddings / Chunks */}
                       <td className="py-4 px-4">
-                        <div className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                          <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+                        <div className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
+                          <Sparkles className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
                           <span>{doc.chunkCount.toLocaleString()} chunks</span>
                         </div>
                       </td>
@@ -660,32 +660,32 @@ export const DocumentsPage: React.FC = () => {
                       {/* Pipeline Status */}
                       <td className="py-4 px-4">
                         {doc.status === "ready" && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 border border-emerald-200/50">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                             Ready
                           </span>
                         )}
 
                         {doc.status === "processing" && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 border border-blue-200/50">
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-400 border border-blue-200/50 dark:border-blue-800">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600 dark:text-blue-400" />
                             {doc.progress || 35}% indexed
                           </span>
                         )}
 
                         {doc.status === "failed" && (
                           <div>
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 border border-red-200/50">
-                              <AlertCircle className="h-3.5 w-3.5 text-red-600" />
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 dark:bg-red-950/50 px-2.5 py-1 text-[11px] font-semibold text-red-700 dark:text-red-400 border border-red-200/50 dark:border-red-800">
+                              <AlertCircle className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />
                               Failed
                             </span>
                             <div className="mt-1">
-                              <p className="text-[10px] text-red-500 font-medium">
+                              <p className="text-[10px] text-red-500 dark:text-red-400 font-medium">
                                 {doc.errorMessage || doc.errorCode || "Ingestion error"}
                               </p>
                               <button
                                 onClick={() => handleRetry(doc._id)}
-                                className="mt-0.5 text-[10px] font-semibold text-blue-600 hover:underline"
+                                className="mt-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                               >
                                 Retry chunking
                               </button>
@@ -701,7 +701,7 @@ export const DocumentsPage: React.FC = () => {
                             <button
                               onClick={() => handleRetry(doc._id)}
                               title="Retry ingestion"
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
                             >
                               <RotateCcw className="h-4 w-4" />
                             </button>
@@ -711,14 +711,14 @@ export const DocumentsPage: React.FC = () => {
                             target="_blank"
                             rel="noreferrer"
                             title="View source document"
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
                           >
                             <Eye className="h-4 w-4" />
                           </a>
                           <button
                             onClick={() => setDeleteDocId(doc._id)}
                             title="Delete document"
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -732,7 +732,7 @@ export const DocumentsPage: React.FC = () => {
           </div>
 
           {/* Pagination Footer */}
-          <div className="flex items-center justify-between border-t border-slate-100 px-6 py-4 text-xs text-slate-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between border-t border-slate-100 dark:border-slate-800 px-6 py-4 text-xs text-slate-500 dark:text-slate-400 gap-3">
             <div>
               Showing {Math.min(1, totalCount)}-{Math.min(documents.length, totalCount)} of{" "}
               {totalCount} documents
@@ -741,7 +741,7 @@ export const DocumentsPage: React.FC = () => {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage(page - 1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Previous
@@ -757,7 +757,7 @@ export const DocumentsPage: React.FC = () => {
                     className={`h-8 w-8 rounded-lg font-semibold transition-colors ${
                       isCurrent
                         ? "bg-indigo-600 text-white"
-                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        : "border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                     }`}
                   >
                     {p}
@@ -768,7 +768,7 @@ export const DocumentsPage: React.FC = () => {
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage(page + 1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -780,26 +780,26 @@ export const DocumentsPage: React.FC = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteDocId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-slate-100 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-xl border border-slate-100 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150 transition-colors">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 text-red-600">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400">
                 <Trash2 className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">Delete document?</h3>
-                <p className="text-xs text-slate-500">This action cannot be undone.</p>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Delete document?</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">This action cannot be undone.</p>
               </div>
             </div>
 
-            <p className="mt-4 text-xs text-slate-600 leading-relaxed">
+            <p className="mt-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               Deleting this document will remove its source file, all generated vector chunks, and index embeddings from Atlas. Existing citations will show as 'source deleted'.
             </p>
 
             <div className="mt-6 flex items-center justify-end gap-3">
               <button
                 onClick={() => setDeleteDocId(null)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
               >
                 Cancel
               </button>

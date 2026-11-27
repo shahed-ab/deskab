@@ -45,8 +45,8 @@ export class IngestionService {
 
       // 3. Stage: embedding (progress: 70%)
       const chunkTexts = chunkItems.map((c) => c.text);
-      const embeddingModel = process.env.EMBEDDING_MODEL || "voyage-3";
-      const dimensions = parseInt(process.env.EMBEDDING_DIMENSIONS || "1024", 10);
+      const embeddingModel = process.env.EMBEDDING_MODEL || "text-embedding-004";
+      const dimensions = parseInt(process.env.EMBEDDING_DIMENSIONS || "768", 10);
 
       const embeddings = await EmbedderService.embedChunks(
         chunkTexts,

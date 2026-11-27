@@ -71,11 +71,11 @@ async function runDocumentTests() {
   }
   console.log("✓ Chunker strict page boundary isolation passed");
 
-  // 5. Embedder vector dimensions and unit normalization
+  // 5. Embedder vector dimensions and unit normalization (Google AI text-embedding-004)
   const sampleTexts = ["Customer support ticket policy", "Refund escalation guidelines"];
-  const embeddings = await EmbedderService.embedChunks(sampleTexts, "voyage-3", 1024);
+  const embeddings = await EmbedderService.embedChunks(sampleTexts, "text-embedding-004", 768);
   assert.strictEqual(embeddings.length, 2, "Should return 2 embedding vectors");
-  assert.strictEqual(embeddings[0].length, 1024, "Vector dimensions must be 1024");
+  assert.strictEqual(embeddings[0].length, 768, "Vector dimensions must match Google AI embedding (768)");
 
   // Verify unit normalization (norm ≈ 1.0)
   const norm = Math.sqrt(embeddings[0].reduce((sum, v) => sum + v * v, 0));

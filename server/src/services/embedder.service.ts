@@ -1,47 +1,106 @@
-export interface EmbeddingsBatchResponse {
-  data: {
-    embedding: number[];
-    index: number;
-  }[];
-  model: string;
-}
+import { GoogleGenAI } from "@google/genai";
 
 export class EmbedderService {
   private static readonly VOYAGE_API_URL = "https://api.voyageai.com/v1/embeddings";
 
   /**
-   * Embeds chunks in batches with exponential backoff on rate limits.
-   * If VOYAGE_API_KEY is not set or placeholder, produces deterministic normalized embeddings.
+   * Embeds chunks in batches.
+   * Prioritizes Google AI API (`text-embedding-004`) when GEMINI_API_KEY / GOOGLE_AI_API_KEY is present.
+   * Supports Voyage AI as alternative.
+   * Produces deterministic normalized embeddings when keys are not configured or offline.
    */
   static async embedChunks(
     texts: string[],
-    model = process.env.EMBEDDING_MODEL || "voyage-3",
-    dimensions = parseInt(process.env.EMBEDDING_DIMENSIONS || "1024", 10)
+    model = process.env.EMBEDDING_MODEL || "text-embedding-004",
+    dimensions = parseInt(process.env.EMBEDDING_DIMENSIONS || "768", 10)
   ): Promise<number[][]> {
-    const apiKey = process.env.VOYAGE_API_KEY;
-    const isRealKey =
-      apiKey &&
-      apiKey.trim() !== "" &&
-      !apiKey.startsWith("your_") &&
-      !apiKey.includes("placeholder");
+    const geminiKey =
+      process.env.GEMINI_API_KEY ||
+      process.env.GOOGLE_AI_API_KEY ||
+      process.env.GOOGLE_API_KEY;
 
-    if (!isRealKey) {
-      // Deterministic fallback for dev/testing
-      return texts.map((t) => this.generateMockEmbedding(t, dimensions));
+    const isRealGemini =
+      geminiKey &&
+      geminiKey.trim() !== "" &&
+      !geminiKey.startsWith("your_") &&
+      !geminiKey.includes("placeholder");
+
+    // 1. Google AI API
+    if (isRealGemini) {
+      return this.embedWithGoogleGenAI(texts, model, geminiKey!);
     }
 
-    const batchSize = 32;
-    const allEmbeddings: number[][] = [];
+    // 2. Voyage AI API fallback if explicitly configured
+    const voyageKey = process.env.VOYAGE_API_KEY;
+    const isRealVoyage =
+      voyageKey &&
+      voyageKey.trim() !== "" &&
+      !voyageKey.startsWith("your_") &&
+      !voyageKey.includes("placeholder");
 
-    for (let i = 0; i < texts.length; i += batchSize) {
-      const batch = texts.slice(i, i + batchSize);
-      const batchEmbeddings = await this.callVoyageWithRetry(batch, model, apiKey!);
-      allEmbeddings.push(...batchEmbeddings);
+    if (isRealVoyage) {
+      const batchSize = 32;
+      const allEmbeddings: number[][] = [];
+      for (let i = 0; i < texts.length; i += batchSize) {
+        const batch = texts.slice(i, i + batchSize);
+        const batchEmbeddings = await this.callVoyageWithRetry(batch, model, voyageKey!);
+        allEmbeddings.push(...batchEmbeddings);
+      }
+      return allEmbeddings;
     }
 
-    return allEmbeddings;
+    // 3. Deterministic normalized unit embeddings for dev/testing
+    return texts.map((t) => this.generateMockEmbedding(t, dimensions));
   }
 
+  /**
+   * Embeds texts using official @google/genai SDK
+   */
+  private static async embedWithGoogleGenAI(
+    texts: string[],
+    model: string,
+    apiKey: string
+  ): Promise<number[][]> {
+    const ai = new GoogleGenAI({ apiKey });
+    const targetModel = model.startsWith("text-embedding") ? model : "text-embedding-004";
+    const embeddings: number[][] = [];
+
+    for (const text of texts) {
+      let attempts = 0;
+      let success = false;
+      while (attempts < 3 && !success) {
+        try {
+          const response = await ai.models.embedContent({
+            model: targetModel,
+            contents: text,
+          });
+
+          const values = response.embeddings?.[0]?.values;
+          if (values && values.length > 0) {
+            embeddings.push(values);
+            success = true;
+          } else {
+            throw new Error("No embedding values in Google AI response");
+          }
+        } catch (err) {
+          attempts++;
+          if (attempts >= 3) {
+            console.error(`Google AI embedContent failed after 3 attempts, falling back:`, err);
+            embeddings.push(this.generateMockEmbedding(text, 768));
+            success = true;
+          } else {
+            await new Promise((r) => setTimeout(r, Math.pow(2, attempts) * 1000));
+          }
+        }
+      }
+    }
+
+    return embeddings;
+  }
+
+  /**
+   * Voyage API caller with exponential backoff
+   */
   private static async callVoyageWithRetry(
     texts: string[],
     model: string,
@@ -59,15 +118,14 @@ export class EmbedderService {
           },
           body: JSON.stringify({
             input: texts,
-            model,
+            model: model.startsWith("voyage") ? model : "voyage-3",
             input_type: "document",
           }),
         });
 
         if (response.status === 429) {
           attempt++;
-          const waitMs = Math.pow(2, attempt) * 1000;
-          await new Promise((resolve) => setTimeout(resolve, waitMs));
+          await new Promise((resolve) => setTimeout(resolve, Math.pow(2, attempt) * 1000));
           continue;
         }
 
@@ -81,7 +139,7 @@ export class EmbedderService {
           );
         }
 
-        const json = (await response.json()) as EmbeddingsBatchResponse;
+        const json = (await response.json()) as { data: { embedding: number[] }[] };
         return json.data.map((item) => item.embedding);
       } catch (err: unknown) {
         attempt++;

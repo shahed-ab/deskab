@@ -246,14 +246,18 @@ export const me = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
-export const googleAuth = async (_req: Request, res: Response): Promise<void> => {
+export const googleAuth = async (req: Request, res: Response): Promise<void> => {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
     res.status(500).json({ message: "Google OAuth is not configured on this server." });
     return;
   }
 
-  const redirectUri = `${process.env.SERVER_URL || "http://localhost:5000"}/api/auth/google/callback`;
+  const host = req.get("host") || "localhost:5000";
+  const protocol = req.protocol === "https" || req.headers["x-forwarded-proto"] === "https" ? "https" : "http";
+  const serverUrl = process.env.SERVER_URL || `${protocol}://${host}`;
+  const redirectUri = `${serverUrl}/api/auth/google/callback`;
+
   const scope = encodeURIComponent("openid email profile");
   const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(
     redirectUri
@@ -263,7 +267,10 @@ export const googleAuth = async (_req: Request, res: Response): Promise<void> =>
 };
 
 export const googleCallback = async (req: Request, res: Response): Promise<void> => {
-  const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+  const host = req.get("host") || "localhost:5173";
+  const protocol = req.protocol === "https" || req.headers["x-forwarded-proto"] === "https" ? "https" : "http";
+  const defaultBase = `${protocol}://${host}`;
+  const clientUrl = process.env.CLIENT_URL || defaultBase;
   try {
     const { code, error } = req.query;
 
@@ -277,7 +284,8 @@ export const googleCallback = async (req: Request, res: Response): Promise<void>
 
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-    const redirectUri = `${process.env.SERVER_URL || "http://localhost:5000"}/api/auth/google/callback`;
+    const serverUrl = process.env.SERVER_URL || defaultBase;
+    const redirectUri = `${serverUrl}/api/auth/google/callback`;
 
     if (!clientId || !clientSecret) {
       res.redirect(`${clientUrl}/auth?error=OAuth_not_configured`);

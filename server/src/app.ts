@@ -54,22 +54,28 @@ app.get("/api/health", (_req, res) => {
 
 // Authentication routes (with brute-force protection rate limiting)
 app.use("/api/auth", authLimiter, authRoutes);
+app.use("/auth", authLimiter, authRoutes);
 
 // Document & Ingestion routes (with upload limiter)
 app.use("/api/documents/upload", uploadLimiter);
 app.use("/api/documents", documentRoutes);
+app.use("/documents", documentRoutes);
 
 // Chat & Conversation routes (with query rate limiter)
 app.use("/api/chat", chatLimiter);
+app.use("/chat", chatLimiter);
 app.use("/api", chatRoutes);
 
 // Dashboard & Metrics routes
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/dashboard", dashboardRoutes);
 
 // User & Settings routes
 app.use("/api/users", userRoutes);
+app.use("/users", userRoutes);
 
 // Stripe Payments & Subscription routes
 app.use("/api/payments", paymentRoutes);
+app.use("/payments", paymentRoutes);
 
 export default app;

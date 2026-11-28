@@ -1,3 +1,6 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -16,10 +19,12 @@ import {
 } from "./middleware/rateLimit.middleware.js";
 
 const app = express();
+app.disable("x-powered-by");
 
 // Security headers with Helmet
 app.use(
   helmet({
+    hidePoweredBy: false,
     crossOriginResourcePolicy: { policy: "cross-origin" },
     contentSecurityPolicy: false, // Allows Vite client in dev and inline assets
   })

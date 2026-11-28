@@ -3,7 +3,6 @@
   "outputDirectory": "client/dist",
   "functions": {
     "api/index.js": {
-      "includeFiles": "server/dist/**",
       "maxDuration": 60
     }
   },

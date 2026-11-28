@@ -4,13 +4,24 @@ import fs from "fs";
 import crypto from "crypto";
 
 const isVercel = Boolean(process.env.VERCEL);
-const uploadDir = process.env.UPLOAD_DIR || (isVercel ? "/tmp/uploads" : "./uploads");
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
+const uploadDir = isVercel ? "/tmp/uploads" : (process.env.UPLOAD_DIR || "./uploads");
+try {
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  }
+} catch (err) {
+  console.warn("Could not create uploadDir (serverless read-only filesystem):", err);
 }
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
+    try {
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+    } catch {
+      // ignore in read-only environment
+    }
     cb(null, uploadDir);
   },
   filename: (_req, file, cb) => {

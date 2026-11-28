@@ -14,14 +14,26 @@ import { Message } from "../models/message.model.js";
 import { hashPassword, comparePassword } from "../utils/password.js";
 
 // Storage setup for avatar uploads
-const uploadDir = process.env.UPLOAD_DIR || "./uploads";
+const isVercel = Boolean(process.env.VERCEL);
+const uploadDir = isVercel ? "/tmp/uploads" : (process.env.UPLOAD_DIR || "./uploads");
 const avatarDir = path.join(uploadDir, "avatars");
-if (!fsSync.existsSync(avatarDir)) {
-  fsSync.mkdirSync(avatarDir, { recursive: true });
+try {
+  if (!fsSync.existsSync(avatarDir)) {
+    fsSync.mkdirSync(avatarDir, { recursive: true });
+  }
+} catch (err) {
+  console.warn("Could not create avatarDir (serverless read-only filesystem):", err);
 }
 
 const avatarStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
+    try {
+      if (!fsSync.existsSync(avatarDir)) {
+        fsSync.mkdirSync(avatarDir, { recursive: true });
+      }
+    } catch {
+      // ignore in read-only environment
+    }
     cb(null, avatarDir);
   },
   filename: (_req, file, cb) => {

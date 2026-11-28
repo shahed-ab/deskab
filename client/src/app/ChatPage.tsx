@@ -374,24 +374,58 @@ export const ChatPage: React.FC = () => {
                 </p>
               </div>
 
-              {/* Sample suggestion chips */}
+              {/* Dynamic suggestion chips */}
               <div className="pt-2 flex flex-col sm:flex-row gap-2 w-full justify-center">
-                <button
-                  onClick={() =>
-                    setInput("What are the key security and compliance policies?")
-                  }
-                  className="px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 rounded-xl transition-all text-left"
-                >
-                  "What are the key security and compliance policies?"
-                </button>
-                <button
-                  onClick={() =>
-                    setInput("Summarize the product roadmap and upcoming milestones.")
-                  }
-                  className="px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 rounded-xl transition-all text-left"
-                >
-                  "Summarize the product roadmap and upcoming milestones."
-                </button>
+                {readyDocuments.length > 0 ? (
+                  <>
+                    <button
+                      onClick={() =>
+                        setInput(`Summarize the main points of ${readyDocuments[0].originalName.replace(/\.[^/.]+$/, "")}.`)
+                      }
+                      className="px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 rounded-xl transition-all text-left truncate max-w-xs"
+                    >
+                      "Summarize {readyDocuments[0].originalName.replace(/\.[^/.]+$/, "")}"
+                    </button>
+                    {readyDocuments.length > 1 ? (
+                      <button
+                        onClick={() =>
+                          setInput(`What are the key details in ${readyDocuments[1].originalName.replace(/\.[^/.]+$/, "")}?`)
+                        }
+                        className="px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 rounded-xl transition-all text-left truncate max-w-xs"
+                      >
+                        "What are key details in {readyDocuments[1].originalName.replace(/\.[^/.]+$/, "")}?"
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() =>
+                          setInput(`What are the key terms in ${readyDocuments[0].originalName.replace(/\.[^/.]+$/, "")}?`)
+                        }
+                        className="px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 rounded-xl transition-all text-left"
+                      >
+                        "What are the key terms?"
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() =>
+                        setInput("What are the key security and compliance policies?")
+                      }
+                      className="px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 rounded-xl transition-all text-left"
+                    >
+                      "What are the key security and compliance policies?"
+                    </button>
+                    <button
+                      onClick={() =>
+                        setInput("Summarize the company overview and key milestones.")
+                      }
+                      className="px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 rounded-xl transition-all text-left"
+                    >
+                      "Summarize the company overview and key milestones."
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           ) : (

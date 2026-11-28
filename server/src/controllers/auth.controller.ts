@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import crypto from "crypto";
 import { z } from "zod";
 import { User, IUser } from "../models/user.model.js";
 import { hashPassword, comparePassword } from "../utils/password.js";
@@ -242,5 +243,142 @@ export const me = async (req: Request, res: Response): Promise<void> => {
   } catch (error) {
     console.error("Get me error:", error);
     res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const googleAuth = async (_req: Request, res: Response): Promise<void> => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    res.status(500).json({ message: "Google OAuth is not configured on this server." });
+    return;
+  }
+
+  const redirectUri = `${process.env.SERVER_URL || "http://localhost:5000"}/api/auth/google/callback`;
+  const scope = encodeURIComponent("openid email profile");
+  const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(
+    redirectUri
+  )}&response_type=code&scope=${scope}&access_type=offline&prompt=consent`;
+
+  res.redirect(authUrl);
+};
+
+export const googleCallback = async (req: Request, res: Response): Promise<void> => {
+  const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+  try {
+    const { code, error } = req.query;
+
+    if (error || !code) {
+      console.error("Google OAuth error or missing code:", error);
+      res.redirect(
+        `${clientUrl}/auth?error=${encodeURIComponent(String(error || "Google login was cancelled"))}`
+      );
+      return;
+    }
+
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    const redirectUri = `${process.env.SERVER_URL || "http://localhost:5000"}/api/auth/google/callback`;
+
+    if (!clientId || !clientSecret) {
+      res.redirect(`${clientUrl}/auth?error=OAuth_not_configured`);
+      return;
+    }
+
+    // Exchange code for Google tokens
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code: String(code),
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        grant_type: "authorization_code",
+      }),
+    });
+
+    if (!tokenResponse.ok) {
+      const errBody = await tokenResponse.text();
+      console.error("Google token exchange failed:", errBody);
+      res.redirect(`${clientUrl}/auth?error=Token_exchange_failed`);
+      return;
+    }
+
+    const tokenData = (await tokenResponse.json()) as { access_token: string };
+
+    // Fetch user profile from Google
+    const userinfoResponse = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+
+    if (!userinfoResponse.ok) {
+      res.redirect(`${clientUrl}/auth?error=Failed_to_fetch_google_user`);
+      return;
+    }
+
+    const googleUser = (await userinfoResponse.json()) as {
+      id: string;
+      email: string;
+      name?: string;
+      picture?: string;
+    };
+
+    if (!googleUser.email) {
+      res.redirect(`${clientUrl}/auth?error=No_email_provided_by_google`);
+      return;
+    }
+
+    const email = googleUser.email.toLowerCase();
+
+    // Find existing user by googleId or email
+    let user = await User.findOne({
+      $or: [{ googleId: googleUser.id }, { email }],
+    });
+
+    if (user) {
+      // Link Google ID and update avatar if missing
+      if (!user.googleId) user.googleId = googleUser.id;
+      if (!user.avatarUrl && googleUser.picture) user.avatarUrl = googleUser.picture;
+      await user.save();
+    } else {
+      // Create new user account via Google signup
+      const randomPassword = crypto.randomBytes(32).toString("hex");
+      const passwordHash = await hashPassword(randomPassword);
+
+      user = await User.create({
+        name: googleUser.name || email.split("@")[0],
+        email,
+        googleId: googleUser.id,
+        avatarUrl: googleUser.picture,
+        passwordHash,
+        tokenVersion: 0,
+      });
+    }
+
+    // Generate JWT access & refresh tokens
+    const accessToken = generateAccessToken({
+      userId: user._id.toString(),
+      email: user.email,
+    });
+
+    const refreshToken = generateRefreshToken({
+      userId: user._id.toString(),
+      tokenVersion: user.tokenVersion,
+    });
+
+    // Set refresh token cookie (7 days)
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: "/",
+    });
+
+    // Redirect to client with token
+    res.redirect(`${clientUrl}/auth/callback?token=${accessToken}`);
+  } catch (error) {
+    console.error("Google callback exception:", error);
+    res.redirect(`${clientUrl}/auth?error=Internal_OAuth_error`);
   }
 };

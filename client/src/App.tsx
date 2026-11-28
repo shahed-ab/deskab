@@ -4,8 +4,9 @@ import { AuthProvider } from "@/lib/auth/AuthContext";
 import { ThemeProvider } from "@/lib/theme/ThemeContext";
 import { AuthGuard } from "@/components/layout/AuthGuard";
 import { AppShell } from "@/components/layout/AppShell";
-import { AuthPage } from "@/app/AuthPage";
 import { LandingPage } from "@/app/LandingPage";
+import { AuthPage } from "@/app/AuthPage";
+import { AuthCallbackPage } from "@/app/AuthCallbackPage";
 import { PrivacyPage } from "@/app/PrivacyPage";
 import { TermsPage } from "@/app/TermsPage";
 import { DashboardPage } from "@/app/DashboardPage";
@@ -24,6 +25,7 @@ export default function App(): React.ReactElement {
             {/* Public Routes */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/auth/callback" element={<AuthCallbackPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
 

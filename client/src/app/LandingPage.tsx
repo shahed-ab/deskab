@@ -46,7 +46,7 @@ export const LandingPage: React.FC = () => {
     }
 
     if (!user || !accessToken) {
-      navigate("/auth", { state: { from: { pathname: "/dashboard" } } });
+      navigate("/dashboard");
       return;
     }
 
@@ -119,18 +119,37 @@ export const LandingPage: React.FC = () => {
             >
               {actualTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            <Link
-              to={user ? "/dashboard" : "/auth"}
-              className="text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            >
-              {user ? "Dashboard" : "Log in"}
-            </Link>
-            <Link
-              to={user ? "/dashboard" : "/auth?mode=signup"}
-              className="text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow-indigo-500/20 active:scale-[0.98]"
-            >
-              {user ? "Open App" : "Get started"}
-            </Link>
+            {user ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  className="text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  to="/dashboard"
+                  className="text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow-indigo-500/20 active:scale-[0.98]"
+                >
+                  Open App
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/auth"
+                  className="text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/auth"
+                  className="text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow-indigo-500/20 active:scale-[0.98]"
+                >
+                  Get started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -161,7 +180,7 @@ export const LandingPage: React.FC = () => {
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md sm:max-w-none mx-auto mb-8">
             <Link
-              to="/dashboard"
+              to={user ? "/dashboard" : "/auth"}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-base shadow-md shadow-indigo-600/25 transition-all hover:-translate-y-0.5 active:translate-y-0"
             >
               Get started free <ArrowRight className="h-4 w-4" />
@@ -780,10 +799,10 @@ export const LandingPage: React.FC = () => {
 
               <div className="pt-8">
                 <Link
-                  to={user ? "/dashboard" : "/auth?mode=signup"}
+                  to="/dashboard"
                   className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
                 >
-                  {user ? "Current Plan (Free)" : "Get started free"}
+                  Open Dashboard
                 </Link>
               </div>
             </div>
@@ -936,7 +955,7 @@ export const LandingPage: React.FC = () => {
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
                 <Link
-                  to="/dashboard"
+                  to={user ? "/dashboard" : "/auth"}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-base shadow-lg shadow-indigo-600/30 transition-all hover:-translate-y-0.5 active:translate-y-0"
                 >
                   Start free trial <ArrowRight className="h-4 w-4" />

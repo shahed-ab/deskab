@@ -9,6 +9,7 @@ interface AuthContextType {
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (updatedUser: Partial<UserProfile>) => void;
+  setSession: (token: string, newUser?: UserProfile) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -32,7 +33,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Silent session refresh check on load
+  // Silent session refresh check on initial load
   useEffect(() => {
     let isMounted = true;
 
@@ -42,9 +43,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (isMounted && data?.user) {
           setUser(data.user);
           setAccessToken(data.accessToken);
-        } else if (isMounted) {
-          setUser(null);
-          setAccessToken(null);
         }
       } catch {
         if (isMounted) {
@@ -111,6 +109,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser((prev) => (prev ? { ...prev, ...updatedUser } : prev));
   }, []);
 
+  const setSession = useCallback((token: string, newUser?: UserProfile) => {
+    setAccessToken(token);
+    if (newUser) {
+      setUser(newUser);
+    } else {
+      refreshApi()
+        .then((data) => {
+          if (data?.user) setUser(data.user);
+        })
+        .catch(() => {});
+    }
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -121,6 +132,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         register,
         logout,
         updateUser,
+        setSession,
       }}
     >
       {children}

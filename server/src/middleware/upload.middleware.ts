@@ -3,7 +3,8 @@ import path from "path";
 import fs from "fs";
 import crypto from "crypto";
 
-const uploadDir = process.env.UPLOAD_DIR || "./uploads";
+const isVercel = Boolean(process.env.VERCEL);
+const uploadDir = process.env.UPLOAD_DIR || (isVercel ? "/tmp/uploads" : "./uploads");
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }

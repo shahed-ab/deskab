@@ -66,10 +66,16 @@ export const uploadDocuments = async (req: Request, res: Response): Promise<void
       await doc.save();
       createdDocs.push(doc);
 
-      // Trigger background ingestion (fire and forget)
-      IngestionService.processDocument(doc._id).catch((err) =>
-        console.error(`Ingestion error:`, err)
-      );
+      // Trigger background ingestion (fire and forget locally, await on Vercel serverless)
+      if (process.env.VERCEL) {
+        await IngestionService.processDocument(doc._id).catch((err) =>
+          console.error(`Ingestion error:`, err)
+        );
+      } else {
+        IngestionService.processDocument(doc._id).catch((err) =>
+          console.error(`Ingestion error:`, err)
+        );
+      }
     }
 
     res.status(201).json({
@@ -316,9 +322,15 @@ export const retryDocument = async (req: Request, res: Response): Promise<void> 
     doc.errorMessage = undefined;
     await doc.save();
 
-    IngestionService.processDocument(doc._id).catch((err) =>
-      console.error(`Retry ingestion error:`, err)
-    );
+    if (process.env.VERCEL) {
+      await IngestionService.processDocument(doc._id).catch((err) =>
+        console.error(`Retry ingestion error:`, err)
+      );
+    } else {
+      IngestionService.processDocument(doc._id).catch((err) =>
+        console.error(`Retry ingestion error:`, err)
+      );
+    }
 
     res.json({ message: "Ingestion retry started", document: doc });
   } catch (err: unknown) {

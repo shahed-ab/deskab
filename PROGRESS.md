@@ -44,4 +44,8 @@ Built: Google OAuth Sign-in & Sign-up (OAuth 2.0 flow with backend authorization
 Files touched: server/src/controllers/auth.controller.ts, server/src/routes/auth.route.ts, server/.env.example, client/.env.example, client/src/App.tsx, client/src/components/layout/AuthGuard.tsx, client/src/lib/auth/AuthContext.tsx, client/src/app/AuthCallbackPage.tsx, client/src/app/AuthPage.tsx, client/src/app/LandingPage.tsx, client/src/vite-env.d.ts, PROGRESS.md.
 Built: MongoDB Database Integration & Collections Setup (Configured MONGODB_URI and Mongoose to target the 'deskab' database directly, verified live Atlas connectivity, initialized application collections for users, documents, chunks, conversations, and messages, and removed temporary Atlas placeholder).
 Files touched: server/.env, server/src/config/db.ts, PROGRESS.md.
-Next: Phase 10 - Evaluation set (25 questions & evaluation script, MIN_SCORE tuning), Playwright smoke tests, and production deployment.
+Built: Live Document Ingestion & RAG Verification (Re-embedded uploaded SLA PDF with Google AI gemini-embedding-001 768-dim vectors, upgraded LLM streaming to gemini-3.5-flash with verified citation parsing, resolved redundant schema indexes, and synchronized sidebar document count badges).
+Files touched: server/src/services/embedder.service.ts, server/src/services/llm.service.ts, server/src/models/chunk.model.ts, client/src/components/layout/AppShell.tsx, client/src/app/DocumentsPage.tsx, PROGRESS.md.
+Built: Dynamic In-Context Chat Suggestions (Tailored empty chat suggestion chips to user's actual uploaded documents so sample questions match the indexed knowledge base).
+Files touched: client/src/app/ChatPage.tsx, PROGRESS.md.
+Next: Production deployment (hosting selection, environment configs, build verification, and deployment execution).

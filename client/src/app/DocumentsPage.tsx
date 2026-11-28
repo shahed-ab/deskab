@@ -89,6 +89,7 @@ export const DocumentsPage: React.FC = () => {
       setTotalPages(docsData.totalPages);
       setTotalCount(docsData.total);
       setStats(statsData);
+      window.dispatchEvent(new Event("documentsUpdated"));
       setError(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load documents");

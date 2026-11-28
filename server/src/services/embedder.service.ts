@@ -11,7 +11,7 @@ export class EmbedderService {
    */
   static async embedChunks(
     texts: string[],
-    model = process.env.EMBEDDING_MODEL || "text-embedding-004",
+    model = process.env.EMBEDDING_MODEL || "gemini-embedding-001",
     dimensions = parseInt(process.env.EMBEDDING_DIMENSIONS || "768", 10)
   ): Promise<number[][]> {
     const geminiKey =
@@ -27,7 +27,7 @@ export class EmbedderService {
 
     // 1. Google AI API
     if (isRealGemini) {
-      return this.embedWithGoogleGenAI(texts, model, geminiKey!);
+      return this.embedWithGoogleGenAI(texts, model, geminiKey!, dimensions);
     }
 
     // 2. Voyage AI API fallback if explicitly configured
@@ -59,10 +59,11 @@ export class EmbedderService {
   private static async embedWithGoogleGenAI(
     texts: string[],
     model: string,
-    apiKey: string
+    apiKey: string,
+    dimensions = 768
   ): Promise<number[][]> {
     const ai = new GoogleGenAI({ apiKey });
-    const targetModel = model.startsWith("text-embedding") ? model : "text-embedding-004";
+    const targetModel = model || "gemini-embedding-001";
     const embeddings: number[][] = [];
 
     for (const text of texts) {
@@ -73,9 +74,16 @@ export class EmbedderService {
           const response = await ai.models.embedContent({
             model: targetModel,
             contents: text,
+            config: {
+              outputDimensionality: dimensions,
+            },
           });
 
-          const values = response.embeddings?.[0]?.values;
+          const respAny = response as unknown as {
+            embedding?: { values?: number[] };
+            embeddings?: Array<{ values?: number[] }>;
+          };
+          const values = respAny.embedding?.values || respAny.embeddings?.[0]?.values;
           if (values && values.length > 0) {
             embeddings.push(values);
             success = true;
@@ -86,7 +94,7 @@ export class EmbedderService {
           attempts++;
           if (attempts >= 3) {
             console.error(`Google AI embedContent failed after 3 attempts, falling back:`, err);
-            embeddings.push(this.generateMockEmbedding(text, 768));
+            embeddings.push(this.generateMockEmbedding(text, dimensions));
             success = true;
           } else {
             await new Promise((r) => setTimeout(r, Math.pow(2, attempts) * 1000));

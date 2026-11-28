@@ -124,10 +124,16 @@ export const AppShell: React.FC = () => {
 
   useEffect(() => {
     if (!accessToken) return;
-    getDocumentStatsApi(accessToken)
-      .then((stats) => setDocCount(stats.totalDocuments))
-      .catch(() => {});
-  }, [accessToken]);
+    const updateStats = () => {
+      getDocumentStatsApi(accessToken)
+        .then((stats) => setDocCount(stats.totalDocuments))
+        .catch(() => {});
+    };
+    updateStats();
+
+    window.addEventListener("documentsUpdated", updateStats);
+    return () => window.removeEventListener("documentsUpdated", updateStats);
+  }, [accessToken, location.pathname]);
 
   // Close mobile drawer on route change
   useEffect(() => {

@@ -1,4 +1,4 @@
-// api/entrypoint.ts
+// server/src/vercel.ts
 import dotenv2 from "dotenv";
 
 // server/src/app.ts
@@ -3264,6 +3264,7 @@ import rateLimit from "express-rate-limit";
 var authLimiter = rateLimit({
   windowMs: 15 * 60 * 1e3,
   max: 10,
+  validate: false,
   message: {
     error: "Too many authentication attempts from this IP. Please try again after 15 minutes.",
     code: "RATE_LIMITED"
@@ -3274,6 +3275,7 @@ var authLimiter = rateLimit({
 var apiLimiter = rateLimit({
   windowMs: 60 * 1e3,
   max: 120,
+  validate: false,
   message: {
     error: "Too many requests. Please slow down.",
     code: "RATE_LIMITED"
@@ -3284,6 +3286,7 @@ var apiLimiter = rateLimit({
 var chatLimiter = rateLimit({
   windowMs: 60 * 1e3,
   max: 30,
+  validate: false,
   message: {
     error: "Chat request limit reached (30 queries per minute). Please wait a moment.",
     code: "CHAT_RATE_LIMITED"
@@ -3294,6 +3297,7 @@ var chatLimiter = rateLimit({
 var uploadLimiter = rateLimit({
   windowMs: 60 * 60 * 1e3,
   max: 20,
+  validate: false,
   message: {
     error: "Upload limit reached (20 files per hour). Please try again later.",
     code: "UPLOAD_RATE_LIMITED"
@@ -3302,10 +3306,45 @@ var uploadLimiter = rateLimit({
   legacyHeaders: false
 });
 
+// server/src/config/db.ts
+import mongoose11 from "mongoose";
+var connectDB = async () => {
+  if (mongoose11.connection.readyState >= 1) {
+    return;
+  }
+  const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/deskab";
+  try {
+    await mongoose11.connect(uri, { dbName: "deskab" });
+    console.log("Connected to MongoDB successfully (database: deskab)");
+  } catch (error) {
+    console.warn("MongoDB connection failed or not configured:", error.message);
+    console.warn("Server will continue running in offline/demo mode for development");
+  }
+};
+
 // server/src/app.ts
 dotenv.config();
 var app = express();
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
+app.use((req, _res, next) => {
+  const matchedPath = req.headers["x-matched-path"] || req.headers["x-vercel-matched-path"];
+  if (matchedPath && (req.url === "/api/index.js" || req.url === "/api/index" || req.url === "/api")) {
+    req.url = matchedPath;
+  }
+  next();
+});
+var dbPromise = null;
+app.use(async (_req, _res, next) => {
+  if (!dbPromise) {
+    dbPromise = connectDB().catch((err) => {
+      console.error("MongoDB connection error in middleware:", err);
+      dbPromise = null;
+    });
+  }
+  await dbPromise;
+  next();
+});
 app.use(
   helmet({
     hidePoweredBy: false,
@@ -3345,38 +3384,22 @@ app.use("/api/users", user_route_default);
 app.use("/users", user_route_default);
 app.use("/api/payments", payment_route_default);
 app.use("/payments", payment_route_default);
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    error: `API route not found: ${req.method} ${req.originalUrl || req.url}`
+  });
+});
+app.use((err, _req, res, _next) => {
+  console.error("Global Express error caught:", err);
+  res.status(err.status || 500).json({
+    error: err.message || "Internal server error"
+  });
+});
 var app_default = app;
 
-// server/src/config/db.ts
-import mongoose11 from "mongoose";
-var connectDB = async () => {
-  if (mongoose11.connection.readyState >= 1) {
-    return;
-  }
-  const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/deskab";
-  try {
-    await mongoose11.connect(uri, { dbName: "deskab" });
-    console.log("Connected to MongoDB successfully (database: deskab)");
-  } catch (error) {
-    console.warn("MongoDB connection failed or not configured:", error.message);
-    console.warn("Server will continue running in offline/demo mode for development");
-  }
-};
-
-// api/entrypoint.ts
+// server/src/vercel.ts
 dotenv2.config();
-var isConnected = false;
-async function handler(req, res) {
-  try {
-    if (!isConnected) {
-      await connectDB().catch((e) => console.error("connectDB error:", e));
-      isConnected = true;
-    }
-  } catch (err) {
-    console.error("Vercel DB connection error:", err);
-  }
-  return app_default(req, res);
-}
+var vercel_default = app_default;
 export {
-  handler as default
+  vercel_default as default
 };

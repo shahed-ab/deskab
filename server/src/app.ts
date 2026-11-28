@@ -17,9 +17,33 @@ import {
   chatLimiter,
   uploadLimiter,
 } from "./middleware/rateLimit.middleware.js";
+import { connectDB } from "./config/db.js";
 
 const app = express();
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
+
+// Restore rewritten URL if invoked via Vercel rewrite
+app.use((req, _res, next) => {
+  const matchedPath = (req.headers["x-matched-path"] || req.headers["x-vercel-matched-path"]) as string;
+  if (matchedPath && (req.url === "/api/index.js" || req.url === "/api/index" || req.url === "/api")) {
+    req.url = matchedPath;
+  }
+  next();
+});
+
+// Lazy DB connection caching for serverless environments
+let dbPromise: Promise<void> | null = null;
+app.use(async (_req, _res, next) => {
+  if (!dbPromise) {
+    dbPromise = connectDB().catch((err) => {
+      console.error("MongoDB connection error in middleware:", err);
+      dbPromise = null;
+    });
+  }
+  await dbPromise;
+  next();
+});
 
 // Security headers with Helmet
 app.use(
@@ -82,5 +106,20 @@ app.use("/users", userRoutes);
 // Stripe Payments & Subscription routes
 app.use("/api/payments", paymentRoutes);
 app.use("/payments", paymentRoutes);
+
+// Fallback 404 for unhandled API endpoints (prevents hanging requests on serverless)
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    error: `API route not found: ${req.method} ${req.originalUrl || req.url}`,
+  });
+});
+
+// Global error handler
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error("Global Express error caught:", err);
+  res.status(err.status || 500).json({
+    error: err.message || "Internal server error",
+  });
+});
 
 export default app;

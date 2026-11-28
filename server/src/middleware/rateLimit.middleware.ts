@@ -4,6 +4,7 @@ import rateLimit from "express-rate-limit";
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
+  validate: false,
   message: {
     error: "Too many authentication attempts from this IP. Please try again after 15 minutes.",
     code: "RATE_LIMITED",
@@ -16,6 +17,7 @@ export const authLimiter = rateLimit({
 export const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 120,
+  validate: false,
   message: {
     error: "Too many requests. Please slow down.",
     code: "RATE_LIMITED",
@@ -28,6 +30,7 @@ export const apiLimiter = rateLimit({
 export const chatLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 30,
+  validate: false,
   message: {
     error: "Chat request limit reached (30 queries per minute). Please wait a moment.",
     code: "CHAT_RATE_LIMITED",
@@ -40,6 +43,7 @@ export const chatLimiter = rateLimit({
 export const uploadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 20,
+  validate: false,
   message: {
     error: "Upload limit reached (20 files per hour). Please try again later.",
     code: "UPLOAD_RATE_LIMITED",
